@@ -5,14 +5,14 @@ plugins {
 
 android {
     namespace = "io.github.tmatz.hackers_unistroke_keyboard"
-    compileSdk = 33
+    compileSdk = 35
     
     defaultConfig {
-        applicationId = "io.github.tmatz.hackers_unistroke_keyboard"
+        applicationId = "io.github.tmatz.hackers_unistroke_keyboard.nomad"
         minSdk = 16
         targetSdk = 33
         versionCode = 1
-        versionName = "1.0"
+        versionName = "1.0-nomad.1"
         
         vectorDrawables { 
             useSupportLibrary = true
@@ -25,11 +25,8 @@ android {
     }
 
     signingConfigs {
-        create("release") {
-            storeFile = File(rootProject.projectDir, "release.keystore")
-            keyAlias = System.getenv("KEY_ALIAS")
-            keyPassword = System.getenv("KEY_PASSWORD")
-            storePassword = System.getenv("STORE_PASSWORD")
+        getByName("debug") {
+            storeFile = file(System.getenv("NOMAD_SIGNING_KEY") ?: "${System.getProperty("user.home")}/.local/share/nomad-unistroke/signing/debug.keystore")
         }
     }
 

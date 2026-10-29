@@ -4,7 +4,7 @@
     android:layout_height="wrap_content"
     android:layout_width="match_parent"
     android:orientation="vertical"
-    android:background="#000000">
+    android:background="#FFFFFF">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -75,7 +75,9 @@
                     android:orientation="vertical"
                     android:gestureStrokeType="single"
                     android:fadeEnabled="false"
-                    android:background="#222222"
+                    android:gestureColor="#FF000000"
+                    android:uncertainGestureColor="#FF000000"
+                    android:background="#FFFFFF"
                     android:layout_weight="4.0"
                     android:layout_margin="@dimen/layout_margin">
 
@@ -95,7 +97,9 @@
                     android:orientation="vertical"
                     android:gestureStrokeType="single"
                     android:fadeEnabled="false"
-                    android:background="#222222"
+                    android:gestureColor="#FF000000"
+                    android:uncertainGestureColor="#FF000000"
+                    android:background="#FFFFFF"
                     android:layout_weight="3.0"
                     android:layout_margin="@dimen/layout_margin">
 
