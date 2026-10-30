@@ -22,7 +22,7 @@ test('setup provides diagnostics, editable test field and firmware error handlin
   }
   expect(source).toMatch(/onResume\(\)[\s\S]*?refreshStatus\(\);/);
   expect(source).not.toMatch(/Settings\.(Secure|System)\.put|WRITE_SECURE_SETTINGS/);
-  expect(read('app/build.gradle.kts')).toContain('versionCode = 2');
+  expect(read('app/build.gradle.kts')).toContain('versionCode = 3');
 });
 test('high contrast monochrome writing areas and enlarged targets', () => {
   const layout = read('app/src/main/res/layout/input_method.xml');
@@ -37,6 +37,11 @@ test('stroke recognition precedes immediate clear in both panels', () => {
   expect((source.match(/super\.onGestureEnded\(overlay, e\);\s*overlay\.clear\(false\);/g) || []).length).toBe(2);
   expect(source).not.toContain('        setupNotification();');
   expect(source).not.toContain('vibrator.vibrate(');
+});
+test('IME theme opts out of automatic darkening', () => {
+  expect(read('app/src/main/res/values-v29/styles.xml')).toContain('<item name="android:forceDarkAllowed">false</item>');
+  expect(read('app/src/main/AndroidManifest.xml')).toContain('android:theme="@style/NomadTheme"');
+  expect(read('app/src/main/java/io/github/tmatz/hackers_unistroke_keyboard/GestureInputMethod.java')).toContain('mainView.setForceDarkAllowed(false)');
 });
 test('separate package and preserved upstream gesture libraries', () => {
   expect(read('app/build.gradle.kts')).toContain('io.github.tmatz.hackers_unistroke_keyboard.nomad');

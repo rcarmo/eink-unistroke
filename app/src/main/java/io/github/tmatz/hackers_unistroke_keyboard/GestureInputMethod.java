@@ -5,7 +5,9 @@ import android.gesture.GestureOverlayView;
 import android.graphics.RectF;
 import android.inputmethodservice.InputMethodService;
 import android.os.Build;
-import android.os.Handler;
+import android.util.Log;
+import java.util.ArrayList;
+import java.util.List;
 import android.os.SystemClock;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
@@ -30,7 +32,9 @@ implements IKeyboardService
     @Override
     public void onCreate()
     {
+        setTheme(R.style.NomadTheme);
         super.onCreate();
+        Log.i("NomadUnistroke", "service created");
         resources = new ApplicationResources(getApplicationContext());
         mViewController = new ViewController();
     }
@@ -38,6 +42,8 @@ implements IKeyboardService
     @Override
     public void onDestroy()
     {
+        stopGestures();
+        Log.i("NomadUnistroke", "service destroyed");
         super.onDestroy();
     }
 
@@ -48,6 +54,7 @@ implements IKeyboardService
 
     @Override
     public void onUnbindInput() {
+        stopGestures();
         super.onUnbindInput();
     }
 
@@ -62,10 +69,15 @@ implements IKeyboardService
     public void onStartInput(EditorInfo attribute, boolean restarting)
     {
         super.onStartInput(attribute, restarting);
+        stopGestures();
+        if (!restarting) mViewModel.clearState();
+        Log.i("NomadUnistroke", "start input; restarting=" + restarting);
+        updateView();
     }
 
     @Override
     public void onFinishInput() {
+        stopGestures();
         super.onFinishInput();
      }
 
@@ -73,16 +85,20 @@ implements IKeyboardService
     public void onStartInputView(EditorInfo info, boolean restarting)
     {
         super.onStartInputView(info, restarting);
+        updateView();
+        Log.i("NomadUnistroke", "input view started");
     }
 
     @Override
     public void onFinishInputView(boolean finishingInput)
     {
+        stopGestures();
         super.onFinishInputView(finishingInput);
     }
 
     @Override
     public void onWindowHidden() {
+        stopGestures();
         super.onWindowHidden();
         // Nomad profile: no background notifications or broadcast receiver.
     }
@@ -92,14 +108,29 @@ implements IKeyboardService
         super.onWindowShown();
     }
 
-    public void updateView()
-    {
-        mViewController.update();
+    // Pen tablets still need a soft keyboard if Android reports physical keys.
+    @Override
+    public boolean onEvaluateInputViewShown() {
+        super.onEvaluateInputViewShown();
+        return true;
+    }
+
+    @Override
+    public boolean onEvaluateFullscreenMode() { return false; }
+
+    private void stopGestures() {
+        if (mViewController != null) mViewController.cancelGestures();
+    }
+
+    public void updateView() {
+        if (mViewController != null) mViewController.update();
     }
 
     private int getEditorAction()
     {
-        return getCurrentInputEditorInfo().imeOptions & (EditorInfo.IME_MASK_ACTION | EditorInfo.IME_FLAG_NO_ENTER_ACTION);
+        EditorInfo info = getCurrentInputEditorInfo();
+        return info == null ? EditorInfo.IME_ACTION_NONE
+            : info.imeOptions & (EditorInfo.IME_MASK_ACTION | EditorInfo.IME_FLAG_NO_ENTER_ACTION);
     }
 
     public boolean isEditorActionRequested()
@@ -124,7 +155,8 @@ implements IKeyboardService
 
     public void performEditorAction()
     {
-        getCurrentInputConnection().performEditorAction(getEditorAction());
+        InputConnection connection = getCurrentInputConnection();
+        if (connection != null) connection.performEditorAction(getEditorAction());
     }
 
     public void showInputMethodPicker()
@@ -138,22 +170,29 @@ implements IKeyboardService
 
     public void sendText(String str)
     {
-        getCurrentInputConnection().commitText(str, str.length());
-        mViewController.update();
+        InputConnection connection = getCurrentInputConnection();
+        if (connection == null) {
+            Log.w("NomadUnistroke", "text ignored: editor disconnected");
+            return;
+        }
+        connection.commitText(str, 1);
+        updateView();
     }
 
     public void sendKey(int action, int keyCode, int metaState)
     {
         long time = SystemClock.uptimeMillis();
         KeyEvent event = new KeyEvent(time, time, action, keyCode, 0, metaState);
-        getCurrentInputConnection().sendKeyEvent(event);
+        InputConnection connection = getCurrentInputConnection();
+        if (connection != null) connection.sendKeyEvent(event);
     }
 
     public void sendKeyRepeat(int keyCode, int metaState)
     {
         long time = SystemClock.uptimeMillis();
         KeyEvent event = new KeyEvent(time, time, KeyEvent.ACTION_DOWN, keyCode, 1, metaState);
-        getCurrentInputConnection().sendKeyEvent(event);
+        InputConnection connection = getCurrentInputConnection();
+        if (connection != null) connection.sendKeyEvent(event);
     }
 
     private boolean vibrate(boolean strong) {
@@ -176,10 +215,20 @@ implements IKeyboardService
         private Button mButtonCtrl;
         private Button mButtonAlt;
         private final InfoView mInfoView = new InfoView();
+        private final List<OnTouchKeyListener> keyListeners = new ArrayList<>();
+        private OnTouchCursorGestureListener cursorListener;
+
+        public void cancelGestures() {
+            for (OnTouchKeyListener listener : keyListeners) listener.cancel();
+            if (cursorListener != null) cursorListener.cancel();
+        }
 
         public View onCreateInputView()
         {
+            cancelGestures();
+            keyListeners.clear();
             final View mainView = getLayoutInflater().inflate(R.layout.input_method, null);
+            if (Build.VERSION.SDK_INT >= 29) mainView.setForceDarkAllowed(false);
 
             setupMainView(mainView);
             setupKeyboardView(mainView);
@@ -257,6 +306,7 @@ implements IKeyboardService
             final OnTouchCursorGestureListener onTouchCursorGestureListener =
                 new GestureAreaOnTouchCursorGestureListener(resources, overlay, overlayNum);
 
+            cursorListener = onTouchCursorGestureListener;
             overlay.setOnTouchListener(onTouchCursorGestureListener);
             overlayNum.setOnTouchListener(onTouchCursorGestureListener);
         }
@@ -308,7 +358,7 @@ implements IKeyboardService
             final int keyCode = KeyEventUtils.keyCodeFromTag(tag);
             if (keyCode != KeyEvent.KEYCODE_UNKNOWN)
             {
-                button.setOnTouchListener(
+                OnTouchKeyListener listener =
                     new OnTouchKeyListener(GestureInputMethod.this, resources, keyCode)
                     {
                         @Override
@@ -345,12 +395,16 @@ implements IKeyboardService
                                 mViewModel.key(keyCode);
                             }
                         }
-                    });
+                    };
+                keyListeners.add(listener);
+                button.setOnTouchListener(listener);
             }
         }
 
         public void update()
         {
+            // Editors may start before Android creates the input view.
+            if (mButtonShift == null) return;
             if (mViewModel.isCapsLockOn())
             {
                 mButtonShift.setBackgroundResource(R.drawable.button_locked);

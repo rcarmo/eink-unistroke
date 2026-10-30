@@ -8,11 +8,12 @@ export GRADLE_USER_HOME := $(PROJECT_TMP)/cache/gradle
 export ANDROID_USER_HOME := $(PROJECT_TMP)/cache/android-user
 export ANDROID_HOME ?= $(PROJECT_TMP)/cache/android-sdk
 export NOMAD_BUILD_ROOT := $(PROJECT_TMP)/build
+export NOMAD_TEST_MAVEN_CACHE := $(PROJECT_TMP)/cache/maven
 export NOMAD_SIGNING_KEY ?= $(HOME)/.local/share/nomad-unistroke/signing/debug.keystore
 GRADLE = bash ./gradlew --project-cache-dir $(PROJECT_TMP)/cache/project --no-daemon
 .PHONY: prepare build test lint check install clean
 prepare:
-	@mkdir -p $(TMPDIR) $(GRADLE_USER_HOME) $(ANDROID_USER_HOME) $(NOMAD_BUILD_ROOT) $(PROJECT_TMP)/logs
+	@mkdir -p $(TMPDIR) $(GRADLE_USER_HOME) $(ANDROID_USER_HOME) $(NOMAD_BUILD_ROOT) $(NOMAD_TEST_MAVEN_CACHE) $(PROJECT_TMP)/logs
 build: prepare
 	$(GRADLE) :app:assembleDebug
 	@mkdir -p dist

@@ -55,6 +55,8 @@ implements OnTouchListener
         return detector.onTouchEvent(view, e);
     }
 
+    public void cancel() { detector.cancel(); }
+
     private class PrivateKeyGestureDetector
     extends GestureDetector.SimpleOnGestureListener
     implements Runnable
@@ -71,12 +73,18 @@ implements OnTouchListener
         @Override
         public void run()
         {
+            if (mView == null || !mLongPress) return;
             onKeyRepeat(keyCode);
-            mView.postDelayed(this, resources.KEYREPEAT_DELAY_MS);
+            if (mView != null) mView.postDelayed(this, resources.KEYREPEAT_DELAY_MS);
         }
 
         public boolean onTouchEvent(View view, MotionEvent e)
         {
+            if (e.getActionMasked() == MotionEvent.ACTION_CANCEL) {
+                gestureDetector.onTouchEvent(e);
+                cancel();
+                return true;
+            }
             boolean result = gestureDetector.onTouchEvent(e);
             switch (e.getAction())
             {
@@ -100,6 +108,19 @@ implements OnTouchListener
         private void onDown(View view)
         {
             mView = view;
+            mLongPress = false;
+        }
+
+        public void cancel() {
+            if (mView != null) {
+                // Cancel GestureDetector's pending long-press/double-tap work too.
+                MotionEvent cancel = MotionEvent.obtain(0, 0, MotionEvent.ACTION_CANCEL, 0, 0, 0);
+                gestureDetector.onTouchEvent(cancel);
+                cancel.recycle();
+                mView.removeCallbacks(this);
+            }
+            mLongPress = false;
+            mView = null;
         }
 
         private void onUp()
@@ -112,9 +133,10 @@ implements OnTouchListener
             if (mLongPress)
             {
                 onKeyUp(keyCode);
-                mView.removeCallbacks(this);
+                if (mView != null) mView.removeCallbacks(this);
             }
 
+            mLongPress = false;
             mView = null;
         }
 
@@ -149,9 +171,10 @@ implements OnTouchListener
         @Override
         public void onLongPress(MotionEvent e)
         {
+            if (mView == null) return;
             mLongPress = true;
             onKeyDown(keyCode);
-            if (!KeyEvent.isModifierKey(keyCode))
+            if (mView != null && !KeyEvent.isModifierKey(keyCode))
             {
                 mView.postDelayed(this, resources.KEYREPEAT_DELAY_MS);
             }

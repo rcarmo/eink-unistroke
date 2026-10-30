@@ -57,6 +57,8 @@ implements OnTouchListener
         return stateMachine.onTouch(v, e);
     }
 
+    public void cancel() { stateMachine.sleep(); }
+
     private class StateMachine implements Runnable
     {
         private final MotionTrack track = new MotionTrack();
@@ -119,6 +121,10 @@ implements OnTouchListener
                         default:
                             break;
                     }
+                    break;
+
+                case MotionEvent.ACTION_CANCEL:
+                    sleep();
                     break;
 
                 case MotionEvent.ACTION_UP:
@@ -230,9 +236,10 @@ implements OnTouchListener
             if (isModifierOn())
             {
                 sleep();
+                return;
             }
 
-            track.view().postDelayed(this, CURSOR_GESTURE_REPEAT_MS);
+            if (track.view() != null) track.view().postDelayed(this, CURSOR_GESTURE_REPEAT_MS);
         }
 
         private void onTouchMoveBackToMove()
@@ -253,9 +260,9 @@ implements OnTouchListener
 
         private void sleep()
         {
-            track.view().removeCallbacks(this);
+            if (track.view() != null) track.view().removeCallbacks(this);
             track.clear();
-            if (mState != mState.START)
+            if (mState != State.START && mState != State.SLEEP)
             {
                 onFinish();
             }

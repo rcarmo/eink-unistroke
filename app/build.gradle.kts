@@ -11,8 +11,8 @@ android {
         applicationId = "io.github.tmatz.hackers_unistroke_keyboard.nomad"
         minSdk = 16
         targetSdk = 33
-        versionCode = 2
-        versionName = "1.0-nomad.2"
+        versionCode = 3
+        versionName = "1.0-nomad.3"
         
         vectorDrawables { 
             useSupportLibrary = true
@@ -37,6 +37,14 @@ android {
         }
     }
 
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+        unitTests.all {
+            it.systemProperty("maven.repo.local", System.getenv("NOMAD_TEST_MAVEN_CACHE") ?: "${System.getProperty("java.io.tmpdir")}/nomad-unistroke/cache/maven")
+            it.systemProperty("java.io.tmpdir", System.getenv("TMPDIR") ?: "${System.getProperty("java.io.tmpdir")}/nomad-unistroke/tests")
+        }
+    }
+
     buildFeatures {
         viewBinding = true
     }
@@ -46,4 +54,6 @@ dependencies {
     // implementation("com.google.android.material:material:1.9.0")
     // implementation("androidx.constraintlayout:constraintlayout:2.1.4")
     implementation("androidx.appcompat:appcompat:1.6.1")
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1")
 }
