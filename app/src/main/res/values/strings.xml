@@ -4,4 +4,25 @@
     <string name="ime_name">Nomad Unistroke</string>
     <string name="default_notification_channel">defaul channel</string>
     <string name="open_input_method">Open input method</string>
+    <string name="setup_title">Nomad Unistroke setup</string>
+    <string name="setup_instructions">Keep the stock keyboard enabled. First enable Nomad Unistroke, then choose it, then tap the test field. Keyboard input can include sensitive text: use a disposable note for testing.</string>
+    <string name="setup_checking">Checking keyboard status…</string>
+    <string name="setup_enable">1. Enable keyboard</string>
+    <string name="setup_choose">2. Choose keyboard</string>
+    <string name="setup_refresh">Refresh status</string>
+    <string name="setup_firmware_notice">These controls request standard Android settings. Supernote firmware may hide or restrict them; no system settings are changed automatically.</string>
+    <string name="setup_test_label">3. Test input</string>
+    <string name="setup_test_hint">Tap here and write a few letters or numbers.</string>
+    <string name="setup_adb_label">If settings or the picker are unavailable, use an authorised ADB connection. List keyboards first; enable and select only if this component appears:</string>
+    <string name="setup_adb_commands">adb shell ime list -s\n\nadb shell ime enable %1$s\n\nadb shell ime set %1$s</string>
+    <string name="setup_android_settings">Open Android settings</string>
+    <string name="setup_no_manager">Android input-method manager is unavailable.</string>
+    <string name="setup_status">Registered: %1$s\nEnabled: %2$s\nSelected: %3$s</string>
+    <string name="setup_yes">Yes</string>
+    <string name="setup_no">No</string>
+    <string name="setup_status_failed">Could not read keyboard status (%1$s). Use the ADB diagnostic below.</string>
+    <string name="setup_settings_unavailable">Firmware did not allow opening this settings screen. Try Open Android settings, or use the ADB diagnostic below.</string>
+    <string name="setup_picker_notice">If no picker appeared, ensure the keyboard is enabled first. Firmware may restrict the picker. Tap Refresh status after selecting a keyboard.</string>
+    <string name="setup_picker_unavailable">Firmware did not allow opening the keyboard picker. Use the ADB diagnostic below.</string>
+    <item name="setup_test_input" type="id" />
 </resources>

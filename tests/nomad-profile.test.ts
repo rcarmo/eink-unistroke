@@ -8,6 +8,22 @@ test('system-bindable IME with no requested permissions', () => {
   expect(manifest).toContain('android.permission.BIND_INPUT_METHOD');
   expect(manifest).not.toContain('<uses-permission');
 });
+test('setup is launchable and is linked from keyboard settings', () => {
+  const manifest = read('app/src/main/AndroidManifest.xml');
+  expect(manifest).toMatch(/<activity[\s\S]*?android:name="\.SetupActivity"[\s\S]*?android:exported="true"/);
+  expect(manifest).toContain('android.intent.action.MAIN');
+  expect(manifest).toContain('android.intent.category.LAUNCHER');
+  expect(read('app/src/main/res/xml/method.xml')).toContain('io.github.tmatz.hackers_unistroke_keyboard.SetupActivity');
+});
+test('setup provides diagnostics, editable test field and firmware error handling', () => {
+  const source = read('app/src/main/java/io/github/tmatz/hackers_unistroke_keyboard/SetupActivity.java');
+  for (const api of ['Settings.ACTION_INPUT_METHOD_SETTINGS', 'showInputMethodPicker()', 'getInputMethodList()', 'getEnabledInputMethodList()', 'Settings.Secure.DEFAULT_INPUT_METHOD', 'new EditText(this)', 'ActivityNotFoundException | SecurityException']) {
+    expect(source).toContain(api);
+  }
+  expect(source).toMatch(/onResume\(\)[\s\S]*?refreshStatus\(\);/);
+  expect(source).not.toMatch(/Settings\.(Secure|System)\.put|WRITE_SECURE_SETTINGS/);
+  expect(read('app/build.gradle.kts')).toContain('versionCode = 2');
+});
 test('high contrast monochrome writing areas and enlarged targets', () => {
   const layout = read('app/src/main/res/layout/input_method.xml');
   expect(layout).not.toMatch(/#222222|#000000"\s*>/);

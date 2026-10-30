@@ -1,9 +1,10 @@
-# Nomad Unistroke 1.0-nomad.1
+# Nomad Unistroke 1.0-nomad.2
 
 Experimental Supernote Nomad adaptation of [Unistroke Keyboard](https://github.com/tmatz/android-unistroke-keyboard), licensed GPL-3.0. This uses upstream unistroke templates; it is not Palm's proprietary Graffiti implementation.
 
 ## Changes
 
+- Launchable setup screen with enable/select controls, registration status and a test field. Android keyboard settings can also open this screen.
 - White writing panels, black ink and text, monochrome button states.
 - Larger buttons: 52 × 48 dp.
 - Immediate stroke clearing after recognition; fading remains disabled.
@@ -17,7 +18,10 @@ Android's normal rendering path is used. Pen latency, ghosting, palm rejection a
 
 1. Keep the existing system keyboard enabled as a fallback.
 2. Sideload `nomad-unistroke-debug.apk`, or run `adb install -r nomad-unistroke-debug.apk` from an authorised computer.
-3. Enable **Nomad Unistroke** in Android input-method settings and select it. Firmware may hide these settings; with authorised ADB, inspect `adb shell ime list -s` and enable/select the component below if available.
+3. Open **Nomad Unistroke** in the device app list. Tap **Enable keyboard**, enable Nomad Unistroke in Android settings, return, then tap **Choose keyboard**.
+4. Select Nomad Unistroke and tap the test field. Status shows whether Android reports the keyboard as registered, enabled and selected. It refreshes when you return to setup; use **Refresh status** after dismissing the picker.
+
+This update uses the same package and signing key as version 1 and should install over it. Firmware may hide the app entry, settings or picker; this has not been tested on a Nomad. With authorised ADB, launch setup using `adb shell am start -n io.github.tmatz.hackers_unistroke_keyboard.nomad/io.github.tmatz.hackers_unistroke_keyboard.SetupActivity`. Inspect `adb shell ime list -s` and enable/select the component below only if it appears. Setup also displays these commands and handles missing or blocked settings screens.
 
 ```sh
 adb shell ime enable io.github.tmatz.hackers_unistroke_keyboard.nomad/io.github.tmatz.hackers_unistroke_keyboard.GestureInputMethod
@@ -30,7 +34,9 @@ Every keyboard can read text entered through it. Test in a disposable note, not 
 
 ## Device acceptance
 
-- Check enable/select and return to the stock keyboard.
+- Check the setup app appears in the device app list, opens and displays status.
+- Check enable/select, return-to-setup status updates and return to the stock keyboard.
+- If firmware hides a settings screen or picker, check the fallback messages and ADB diagnostics.
 - Test letters, capitals, digits, punctuation, space, backspace and enter in a simple text field and Obsidian.
 - Compare pen latency and ghosting with the stock keyboard; test fast consecutive strokes.
 - Check accidental palm/finger strokes, orientation, keyboard height, sleep/wake and app switching.
