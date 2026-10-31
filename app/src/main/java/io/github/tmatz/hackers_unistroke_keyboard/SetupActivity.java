@@ -19,6 +19,7 @@ import android.widget.TextView;
 public class SetupActivity extends Activity {
     private TextView status;
     private TextView message;
+    private TextView diagnostics;
 
     @Override
     public void onCreate(Bundle state) {
@@ -61,6 +62,10 @@ public class SetupActivity extends Activity {
         adb.setTextIsSelectable(true);
         adb.setTextSize(14);
         button(content, R.string.setup_android_settings, () -> openSettings(Settings.ACTION_SETTINGS));
+        text(content, R.string.setup_diagnostics_label);
+        diagnostics = text(content, R.string.setup_checking);
+        diagnostics.setTextSize(14);
+        diagnostics.setTextIsSelectable(true);
         // Leave the test field unfocused until tapped, so setup controls stay visible.
         content.setFocusableInTouchMode(true);
         content.requestFocus();
@@ -82,6 +87,7 @@ public class SetupActivity extends Activity {
 
     private void refreshStatus() {
         if (status == null) return;
+        if (diagnostics != null) diagnostics.setText(ImeDiagnostics.recent(this));
         try {
             InputMethodManager manager = inputManager();
             if (manager == null) {

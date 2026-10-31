@@ -68,8 +68,9 @@
                 android:orientation="horizontal"
                 android:id="@+id/gesture_area">
 
-                <android.gesture.GestureOverlayView
+                <io.github.tmatz.hackers_unistroke_keyboard.InkGestureView
                     android:id="@+id/gestures_overlay"
+                    android:contentDescription="@string/ink_alphabet"
                     android:layout_width="0dip"
                     android:layout_height="match_parent"
                     android:orientation="vertical"
@@ -88,10 +89,11 @@
                         android:textColor="#C6C6C6"
                         android:padding="10dp"/>
 
-                </android.gesture.GestureOverlayView>
+                </io.github.tmatz.hackers_unistroke_keyboard.InkGestureView>
 
-                <android.gesture.GestureOverlayView
+                <io.github.tmatz.hackers_unistroke_keyboard.InkGestureView
                     android:id="@+id/gestures_overlay_num"
+                    android:contentDescription="@string/ink_numbers"
                     android:layout_width="0dip"
                     android:layout_height="match_parent"
                     android:orientation="vertical"
@@ -110,7 +112,7 @@
                         android:textColor="#C6C6C6"
                         android:padding="10dp"/>
 
-                </android.gesture.GestureOverlayView>
+                </io.github.tmatz.hackers_unistroke_keyboard.InkGestureView>
 
             </LinearLayout>
 

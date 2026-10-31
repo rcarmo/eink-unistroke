@@ -64,6 +64,8 @@ implements OnTouchListener
         private final GestureDetector gestureDetector;
         private View mView;
         public boolean mLongPress = false;
+        private int pointerId = -1;
+        private int tool;
 
         public PrivateKeyGestureDetector(Context context)
         {
@@ -80,13 +82,19 @@ implements OnTouchListener
 
         public boolean onTouchEvent(View view, MotionEvent e)
         {
-            if (e.getActionMasked() == MotionEvent.ACTION_CANCEL) {
+            if (e.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                cancel();
+                pointerId = e.getPointerId(0);
+                tool = e.getToolType(0);
+            }
+            if (e.getPointerCount() != 1 || e.getPointerId(0) != pointerId || e.getToolType(0) != tool || e.getActionMasked() == MotionEvent.ACTION_CANCEL
+                    || e.getActionMasked() == MotionEvent.ACTION_POINTER_UP) {
                 gestureDetector.onTouchEvent(e);
                 cancel();
                 return true;
             }
             boolean result = gestureDetector.onTouchEvent(e);
-            switch (e.getAction())
+            switch (e.getActionMasked())
             {
                 case MotionEvent.ACTION_DOWN:
                     if (result)
@@ -112,6 +120,8 @@ implements OnTouchListener
         }
 
         public void cancel() {
+            boolean release = mLongPress;
+            mLongPress = false;
             if (mView != null) {
                 // Cancel GestureDetector's pending long-press/double-tap work too.
                 MotionEvent cancel = MotionEvent.obtain(0, 0, MotionEvent.ACTION_CANCEL, 0, 0, 0);
@@ -119,8 +129,9 @@ implements OnTouchListener
                 cancel.recycle();
                 mView.removeCallbacks(this);
             }
-            mLongPress = false;
             mView = null;
+            pointerId = -1;
+            if (release) onKeyUp(keyCode);
         }
 
         private void onUp()
@@ -138,6 +149,7 @@ implements OnTouchListener
 
             mLongPress = false;
             mView = null;
+            pointerId = -1;
         }
 
         @Override

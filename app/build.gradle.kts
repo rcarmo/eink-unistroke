@@ -9,10 +9,12 @@ android {
     
     defaultConfig {
         applicationId = "io.github.tmatz.hackers_unistroke_keyboard.nomad"
-        minSdk = 16
+        // Nomad uses Android 11; API 21 also supports the light/tint configuration.
+        minSdk = 21
         targetSdk = 33
-        versionCode = 3
-        versionName = "1.0-nomad.3"
+        versionCode = 4
+        versionName = "1.0-nomad.4"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         
         vectorDrawables { 
             useSupportLibrary = true
@@ -56,4 +58,8 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.6.1")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
+    androidTestImplementation("androidx.test:runner:1.5.2")
+    androidTestImplementation("androidx.test:core:1.5.0")
+    androidTestImplementation("androidx.test.ext:junit:1.1.5")
+    androidTestImplementation("androidx.test.uiautomator:uiautomator:2.2.0")
 }

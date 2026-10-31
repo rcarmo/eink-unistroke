@@ -1,14 +1,15 @@
-# Nomad Unistroke 1.0-nomad.3
+# Nomad Unistroke 1.0-nomad.4
 
 Experimental Supernote Nomad adaptation of [Unistroke Keyboard](https://github.com/tmatz/android-unistroke-keyboard), licensed GPL-3.0. This uses upstream unistroke templates; it is not Palm's proprietary Graffiti implementation.
 
 ## Changes
 
-- Guarded disconnected editor connections and UI updates before input-view creation.
-- Cancelled held-key and cursor-repeat callbacks on hide, finish, unbind and view recreation; repaired a cleared-track dereference in cursor repeat.
-- Soft input remains available when Android reports a hardware keyboard; full-screen extract mode is disabled.
-- Explicit light IME theme and Android automatic-darkening opt-out. Firmware-specific inversion may still override colours.
-- Privacy-safe `NomadUnistroke` lifecycle logs: no typed text, stroke data or editor contents.
+- Separate setup/activity and IME/panel themes; transparent IME window, white ink surfaces, black text and untinted buttons. Android force-dark is disabled on theme, decor and input content; firmware inversion still needs device testing.
+- Editor-session and view-generation ownership: cancelled strokes, detached views, delayed picker gestures and repeats cannot send input to another editor. Pressed hardware/shortcut keys release to their original connection before detach.
+- Single-pointer ink surfaces cancel on extra pointers or tool changes. Cursor tracking owns/recycles event copies. This deliberately cancels a pen stroke when a palm enters; it does not promise native palm rejection.
+- Printable recognition uses InputConnection text commits. Selection deletion, Unicode backspace/forward delete, labelled editor actions, multiline Enter and modifier shortcuts have separate paths. Failed sends preserve pending modifiers; Caps and Shift apply to direct text.
+- Requested soft input remains available with hardware-keyboard configurations, including implicit show requests for actual text fields. Full-screen extract mode is disabled. No background show/reselection loop.
+- Privacy-safe `NomadUnistroke` diagnostics for show decisions, layout dimensions, hide/finish/unbind, configuration and session changes. The last 24 lifecycle lines appear in setup; no typed text, stroke data, selection or URLs are recorded.
 - Launchable setup screen with enable/select controls, registration status and a test field. Android keyboard settings can also open this screen.
 - White writing panels, black ink and text, monochrome button states.
 - Larger buttons: 52 × 48 dp.
@@ -26,7 +27,7 @@ Android's normal rendering path is used. Pen latency, ghosting, palm rejection a
 3. Open **Nomad Unistroke** in the device app list. Tap **Enable keyboard**, enable Nomad Unistroke in Android settings, return, then tap **Choose keyboard**.
 4. Select Nomad Unistroke and tap the test field. Status shows whether Android reports the keyboard as registered, enabled and selected. It refreshes when you return to setup; use **Refresh status** after dismissing the picker.
 
-This update uses the same package and signing key as versions 1 and 2 and should install over them. Rui confirmed version 2 can run on Nomad, but reported inverted colours, missing keyboard in Obsidian, and a blank keyboard followed by stock-keyboard fallback in Firefox. Those failures have not been reproduced on hardware here; version 3 requires device verification. Firmware may hide the app entry, settings or picker. With authorised ADB, launch setup using `adb shell am start -n io.github.tmatz.hackers_unistroke_keyboard.nomad/io.github.tmatz.hackers_unistroke_keyboard.SetupActivity`. Inspect `adb shell ime list -s` and enable/select the component below only if it appears. Setup also displays these commands and handles missing or blocked settings screens.
+This update uses the same package and signing key as versions 1–3 and should install over them. Minimum Android version is now API 21 (Nomad uses Android 11). Rui confirmed version 2 can run on Nomad, but reported inverted colours, missing keyboard in Obsidian, and a blank keyboard followed by stock-keyboard fallback in Firefox. Those failures have not been reproduced on hardware here; version 4 requires device verification. Firmware may hide the app entry, settings or picker. With authorised ADB, launch setup using `adb shell am start -n io.github.tmatz.hackers_unistroke_keyboard.nomad/io.github.tmatz.hackers_unistroke_keyboard.SetupActivity`. Inspect `adb shell ime list -s` and enable/select the component below only if it appears. Setup also displays these commands and handles missing or blocked settings screens.
 
 ```sh
 adb shell ime enable io.github.tmatz.hackers_unistroke_keyboard.nomad/io.github.tmatz.hackers_unistroke_keyboard.GestureInputMethod
@@ -39,7 +40,7 @@ Every keyboard can read text entered through it. Test in a disposable note, not 
 
 ## Failure diagnostics
 
-If the keyboard disappears or reverts, immediately capture:
+If the keyboard disappears or reverts, open setup and tap Refresh status to read the bounded lifecycle history. If you have authorised ADB access, immediately capture:
 
 ```sh
 adb logcat -d -s NomadUnistroke:I AndroidRuntime:E
@@ -47,7 +48,7 @@ adb shell ime list -s
 adb shell settings get secure default_input_method
 ```
 
-The first command collects this IME's lifecycle messages and fatal Android exceptions. Review logs before sharing: AndroidRuntime can contain exceptions from other apps. Do not clear logs before capturing a failure. No keyboard is forcibly reselected in the background.
+The first command collects this IME's lifecycle messages and fatal Android exceptions. Review logs before sharing: AndroidRuntime can contain exceptions from other apps. Do not clear logs before capturing a failure. A denied show request, zero-height layout, crash, ANR and system-selected IME change are different failures. A process may crash without logging service destruction. Only with consent, collect relevant InputMethodManager/ActivityManager system logs or dumpsys output to distinguish ANR/system reselection; those broader logs can expose app details. No keyboard is forcibly reselected in the background.
 
 ## Device acceptance
 
@@ -63,6 +64,18 @@ The first command collects this IME's lifecycle messages and fatal Android excep
 
 ## Build
 
-Java 21, Bun, Android platform 35/build-tools 35.0.0, Gradle wrapper 8.9 and AGP 8.7.3. `make check` runs seven static profile tests, six Android/Robolectric API 30 regression tests, lint and debug packaging. Android tests cover disconnected editors, view creation/restarts, text cursor position, hardware-keyboard/night-mode configuration and cancelled key/cursor repeats. Upstream Kotlin example files are unused. These tests do not reproduce Supernote firmware or establish recognition quality.
+Java 21, Bun, Android platform 35/build-tools 35.0.0, Gradle wrapper 8.9 and AGP 8.7.3. `make check` runs Bun profile tests, Android/Robolectric API 30 regressions, lint, debug packaging and compilation of the device instrumentation APK. See VERIFICATION.md for exact results. Upstream Kotlin example files are unused. Local tests do not reproduce Supernote firmware or establish Firefox/Obsidian compatibility.
+
+### Device instrumentation (explicit opt-in)
+
+The debug-only, non-exported ImeTestActivity provides offline native text fields and a WebView contenteditable. BoundImeTest uses Android's actual IME manager/window and pen injection to check show/hide, editor switches and text delivery. It temporarily enables/selects this keyboard and restores the previous selection/enabled state in a finally block. It requires API 30+, authorised ADB and a working fallback keyboard; it does not exercise Firefox or Obsidian.
+
+On a disposable test device, first record `adb shell settings get secure default_input_method`, then run:
+
+```sh
+WORKSPACE_TMP_BASE=/tmp make instrument ALLOW_IME_TEST=1
+```
+
+Without the opt-in flag the Make target refuses to run; the test itself also requires an explicit instrumentation argument. Test APK compilation (`make instrument-build`) does not run it or change settings. If the process/device is interrupted before cleanup, manually restore the recorded IME with `adb shell ime set <previous-component>`. Keep the stock keyboard enabled throughout.
 
 Makefile defines disposable cache/build paths and CI fallback; see AGENTS.md. For a different temporary base: `WORKSPACE_TMP_BASE=/tmp make check`. Gradle and Robolectric download dependencies. NOMAD_TEST_MAVEN_CACHE redirects Robolectric's Maven cache, and the test JVM temporary directory follows TMPDIR. Signing key: `$HOME/.local/share/nomad-unistroke/signing/debug.keystore`, overridable with NOMAD_SIGNING_KEY; keep it outside source control and disposable caches. A new checkout needs its own debug key generated with Android's standard debug alias/password, or the existing key supplied through that override.

@@ -24,5 +24,8 @@
     <string name="setup_settings_unavailable">Firmware did not allow opening this settings screen. Try Open Android settings, or use the ADB diagnostic below.</string>
     <string name="setup_picker_notice">If no picker appeared, ensure the keyboard is enabled first. Firmware may restrict the picker. Tap Refresh status after selecting a keyboard.</string>
     <string name="setup_picker_unavailable">Firmware did not allow opening the keyboard picker. Use the ADB diagnostic below.</string>
+    <string name="setup_diagnostics_label">Recent IME lifecycle status (no typed text or strokes). Refresh after a failure; review before sharing.</string>
     <item name="setup_test_input" type="id" />
+    <string name="ink_alphabet">Handwriting letters</string>
+    <string name="ink_numbers">Handwriting numbers</string>
 </resources>

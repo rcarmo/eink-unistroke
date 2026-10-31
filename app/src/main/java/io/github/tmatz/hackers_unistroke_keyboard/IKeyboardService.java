@@ -4,14 +4,14 @@ interface IKeyboardService
 {
     void updateView();
 
-    void sendText(String text);
+    boolean sendText(String text);
 
-    void sendKey(int action, int keyCode, int metaState);
+    boolean sendKey(int action, int keyCode, int metaState);
 
-    void sendKeyRepeat(int keyCode, int metaState);
+    boolean sendKeyRepeat(int keyCode, int metaState);
 
     boolean isEditorActionRequested();
 
-    void performEditorAction();
+    boolean performEditorAction();
 }
 

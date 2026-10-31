@@ -11,7 +11,7 @@ export NOMAD_BUILD_ROOT := $(PROJECT_TMP)/build
 export NOMAD_TEST_MAVEN_CACHE := $(PROJECT_TMP)/cache/maven
 export NOMAD_SIGNING_KEY ?= $(HOME)/.local/share/nomad-unistroke/signing/debug.keystore
 GRADLE = bash ./gradlew --project-cache-dir $(PROJECT_TMP)/cache/project --no-daemon
-.PHONY: prepare build test lint check install clean
+.PHONY: prepare build test lint check install clean instrument-build instrument
 prepare:
 	@mkdir -p $(TMPDIR) $(GRADLE_USER_HOME) $(ANDROID_USER_HOME) $(NOMAD_BUILD_ROOT) $(NOMAD_TEST_MAVEN_CACHE) $(PROJECT_TMP)/logs
 build: prepare
@@ -23,7 +23,14 @@ test: prepare
 	$(GRADLE) :app:testDebugUnitTest
 lint: prepare
 	$(GRADLE) :app:lintDebug
-check: test lint build
+instrument-build: prepare
+	$(GRADLE) :app:assembleDebugAndroidTest
+	@mkdir -p dist
+	cp $(NOMAD_BUILD_ROOT)/app/outputs/apk/androidTest/debug/app-debug-androidTest.apk dist/nomad-unistroke-instrumentation.apk
+instrument: prepare
+	@test "$(ALLOW_IME_TEST)" = "1" || { echo 'Use ALLOW_IME_TEST=1 on a disposable device; this temporarily changes the selected IME.'; exit 1; }
+	$(GRADLE) :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.allowImeChange=true
+check: test lint build instrument-build
 install: build
 	adb install -r dist/nomad-unistroke-debug.apk
 clean:

@@ -63,6 +63,8 @@ implements OnTouchListener
     {
         private final MotionTrack track = new MotionTrack();
         private State mState = State.SLEEP;
+        private int pointerId = -1;
+        private int tool;
 
         @Override
         public void run()
@@ -88,9 +90,19 @@ implements OnTouchListener
 
         public boolean onTouch(View v, MotionEvent e)
         {
-            switch (e.getAction())
+            int action = e.getActionMasked();
+            if (action != MotionEvent.ACTION_DOWN && track.view() != null
+                    && (e.getPointerCount() != 1 || e.getPointerId(0) != pointerId || e.getToolType(0) != tool)) {
+                sleep();
+                return false;
+            }
+            switch (action)
             {
                 case MotionEvent.ACTION_DOWN:
+                    sleep();
+                    if (e.getPointerCount() != 1) return false;
+                    pointerId = e.getPointerId(0);
+                    tool = e.getToolType(0);
                     track.set(v, e);
                     return onTouchDown();
 
@@ -123,6 +135,8 @@ implements OnTouchListener
                     }
                     break;
 
+                case MotionEvent.ACTION_POINTER_DOWN:
+                case MotionEvent.ACTION_POINTER_UP:
                 case MotionEvent.ACTION_CANCEL:
                     sleep();
                     break;
@@ -168,8 +182,9 @@ implements OnTouchListener
 
         private void onRunStart()
         {
+            if (track.view() == null) return;
             onStart();
-            mState = State.MOVE;
+            if (mState == State.START && track.view() != null) mState = State.MOVE;
         }
 
         private void onTouchMoveMove()
@@ -221,6 +236,7 @@ implements OnTouchListener
 
         private void onRunRepeat()
         {
+            if (track.view() == null) return;
             RectF bounds = getBounds();
             VectorF pos = track.position();
 
@@ -249,6 +265,7 @@ implements OnTouchListener
 
         private void onRunBackToMove()
         {
+            if (track.view() == null) return;
             mState = State.MOVE;
             track.setBasePosition(track.position());
         }
@@ -267,6 +284,7 @@ implements OnTouchListener
                 onFinish();
             }
             mState = State.SLEEP;
+            pointerId = -1;
         }
 
         private boolean isInGestureArea(MotionEvent e)

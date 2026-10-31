@@ -73,6 +73,8 @@ public class ImeLifecycleTest {
                 text[0] = value.toString(); cursor[0] = position; return true;
             }
         };
+        ime.editor = new EditorInfo();
+        ime.onStartInput(ime.editor, false);
         ime.sendText("multiple characters");
         assertEquals("multiple characters", text[0]);
         assertEquals(1, cursor[0]);

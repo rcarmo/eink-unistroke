@@ -2,6 +2,7 @@ package io.github.tmatz.hackers_unistroke_keyboard;
 
 import android.view.KeyEvent;
 import java.util.HashMap;
+import java.util.Locale;
 
 class KeyboardViewModel
 {
@@ -71,9 +72,15 @@ class KeyboardViewModel
 
     public void sendText(String str)
     {
-        mMetaState &= META_CAPS_LOCK;
-        mSpecialOn = false;
-        mService.sendText(str);
+        // Unknown multi-character recognition is committed as text, never a shortcut.
+        // Retain pending modifiers if dispatch is rejected by a disconnected editor.
+        if (isCtrlOn() || isAltOn()) return;
+        String value = isShiftOn() || isCapsLockOn() ? str.toUpperCase(Locale.ROOT) : str;
+        if (mService.sendText(value)) {
+            mMetaState &= META_CAPS_LOCK;
+            mSpecialOn = false;
+            mService.updateView();
+        }
     }
 
     public void key(int keyCode)
@@ -104,29 +111,11 @@ class KeyboardViewModel
         mService.sendKeyRepeat(keyCode, mMetaState);
     }
 
-    private boolean isShiftKey(int keyCode)
-    {
-        return keyCode == KeyEvent.KEYCODE_SHIFT_LEFT || keyCode == KeyEvent.KEYCODE_SHIFT_RIGHT;
+    private boolean sendKeyDown(int keyCode) {
+        return mService.sendKey(KeyEvent.ACTION_DOWN, keyCode, mMetaState);
     }
-
-    private void sendKeyDown(int keyCode)
-    {
-        if (isShiftOn() && !isShiftKey(keyCode))
-        {
-            mService.sendKey(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_SHIFT_LEFT, mMetaState & ~META_SHIFT);
-        }
-
-        mService.sendKey(KeyEvent.ACTION_DOWN, keyCode, mMetaState);
-    }
-
-    private void sendKeyUp(int keyCode)
-    {
-        mService.sendKey(KeyEvent.ACTION_UP, keyCode, mMetaState);
-
-        if (isShiftOn() && !isShiftKey(keyCode))
-        {
-            mService.sendKey(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_SHIFT_LEFT, mMetaState & ~META_SHIFT);
-        }
+    private boolean sendKeyUp(int keyCode) {
+        return mService.sendKey(KeyEvent.ACTION_UP, keyCode, mMetaState);
     }
 
     private class KeyHandler
@@ -257,30 +246,8 @@ class KeyboardViewModel
             }
         }
 
-        private class EnterKeyHandler extends KeyHandler
-        {
-            @Override
-            public void down(int keyCode)
-            {
-                if (!mService.isEditorActionRequested())
-                {
-                    mDefaultKeyHandler.down(keyCode);
-                }
-                else
-                {
-                    mService.performEditorAction();
-                }
-            }
-
-            @Override
-            public void up(int keyCode)
-            {
-                if (!mService.isEditorActionRequested())
-                {
-                    mDefaultKeyHandler.up(keyCode);
-                }
-            }
-        }
+        // EditorSession decides between a newline and a labelled editor action.
+        private class EnterKeyHandler extends DefaultKeyHandler {}
 
         private class PeriodKeyHandler extends KeyHandler
         {
@@ -312,7 +279,7 @@ class KeyboardViewModel
             @Override
             public void down(int keyCode)
             {
-                if (!isSpecialOn() && !isShiftOn() && !isCtrlOn() && !isAltOn())
+                if (!isSpecialOn())
                 {
                     mDefaultKeyHandler.down(keyCode);
                 }
@@ -321,11 +288,12 @@ class KeyboardViewModel
             @Override
             public void up(int keyCode)
             {
-                if (!isSpecialOn() && !isShiftOn() && !isCtrlOn() && !isAltOn())
+                if (!isSpecialOn())
                 {
+                    // Default handler clears modifiers only after an accepted release.
                     mDefaultKeyHandler.up(keyCode);
+                    return;
                 }
-
                 mMetaState &= META_CAPS_LOCK;
                 mSpecialOn = false;
             }
@@ -342,7 +310,7 @@ class KeyboardViewModel
             @Override
             public void up(int keyCode)
             {
-                sendKeyUp(keyCode);
+                if (!sendKeyUp(keyCode)) return;
                 if (isCtrlOn() || isAltOn())
                 {
                     mMetaState &= ~(META_SHIFT | META_CTRL | META_ALT);
@@ -370,7 +338,7 @@ class KeyboardViewModel
             @Override
             public void up(int keyCode)
             {
-                sendKeyUp(keyCode);
+                if (!sendKeyUp(keyCode)) return;
                 mMetaState &= META_CAPS_LOCK;
                 mSpecialOn = false;
             }

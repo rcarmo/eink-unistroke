@@ -22,7 +22,7 @@ test('setup provides diagnostics, editable test field and firmware error handlin
   }
   expect(source).toMatch(/onResume\(\)[\s\S]*?refreshStatus\(\);/);
   expect(source).not.toMatch(/Settings\.(Secure|System)\.put|WRITE_SECURE_SETTINGS/);
-  expect(read('app/build.gradle.kts')).toContain('versionCode = 3');
+  expect(read('app/build.gradle.kts')).toContain('versionCode = 4');
 });
 test('high contrast monochrome writing areas and enlarged targets', () => {
   const layout = read('app/src/main/res/layout/input_method.xml');
@@ -40,8 +40,16 @@ test('stroke recognition precedes immediate clear in both panels', () => {
 });
 test('IME theme opts out of automatic darkening', () => {
   expect(read('app/src/main/res/values-v29/styles.xml')).toContain('<item name="android:forceDarkAllowed">false</item>');
-  expect(read('app/src/main/AndroidManifest.xml')).toContain('android:theme="@style/NomadTheme"');
+  expect(read('app/src/main/AndroidManifest.xml')).toContain('android:theme="@style/NomadSetupTheme"');
   expect(read('app/src/main/java/io/github/tmatz/hackers_unistroke_keyboard/GestureInputMethod.java')).toContain('mainView.setForceDarkAllowed(false)');
+});
+test('instrumentation is opt-in and restores the original keyboard', () => {
+  const source = read('app/src/androidTest/java/io/github/tmatz/hackers_unistroke_keyboard/BoundImeTest.java');
+  expect(source).toContain('allowImeChange');
+  expect(source).toContain('finally {');
+  expect(source).toContain('shell("ime set "+original)');
+  expect(read('app/src/debug/AndroidManifest.xml')).toContain('android:exported="false"');
+  expect(read('Makefile')).toContain('ALLOW_IME_TEST');
 });
 test('separate package and preserved upstream gesture libraries', () => {
   expect(read('app/build.gradle.kts')).toContain('io.github.tmatz.hackers_unistroke_keyboard.nomad');

@@ -13,18 +13,23 @@ class MotionTrack
     public void clear()
     {
         mView = null;
+        if (mEvent != null) mEvent.recycle();
         mEvent = null;
+        mBasePosition = VectorF.Zero;
+        mTrackDistance = 0;
     }
 
     public void set(View v, MotionEvent e)
     {
+        clear();
         mView = v;
-        mEvent = e;
+        set(e);
     }
 
     public void set(MotionEvent e)
     {
-        mEvent = e;
+        if (mEvent != null) mEvent.recycle();
+        mEvent = MotionEvent.obtain(e);
     }
 
     public double trackPosition()

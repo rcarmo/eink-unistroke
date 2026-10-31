@@ -11,6 +11,8 @@ extends GestureDetector.SimpleOnGestureListener
 implements OnTouchListener
 {
     private final GestureDetector mGestureDetector;
+    private int pointerId = -1;
+    private int tool;
 
     public OnTouchGestureListener(Context context)
     {
@@ -22,10 +24,31 @@ implements OnTouchListener
         return mGestureDetector;
     }
 
+    public void cancel() {
+        MotionEvent cancel = MotionEvent.obtain(0, 0, MotionEvent.ACTION_CANCEL, 0, 0, 0);
+        mGestureDetector.onTouchEvent(cancel);
+        cancel.recycle();
+        pointerId = -1;
+    }
+
+    @Override public boolean onDown(MotionEvent e) { return true; }
+
     @Override
     public boolean onTouch(View view, MotionEvent e)
     {
-        return mGestureDetector.onTouchEvent(e);
+        if (e.getActionMasked() == MotionEvent.ACTION_DOWN) {
+            cancel();
+            pointerId = e.getPointerId(0);
+            tool = e.getToolType(0);
+        }
+        if (e.getPointerCount() != 1 || e.getPointerId(0) != pointerId
+                || e.getToolType(0) != tool || e.getActionMasked() == MotionEvent.ACTION_CANCEL) {
+            cancel();
+            return true;
+        }
+        boolean handled = mGestureDetector.onTouchEvent(e);
+        if (e.getActionMasked() == MotionEvent.ACTION_UP) pointerId = -1;
+        return handled;
     }
 }
 

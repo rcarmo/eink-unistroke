@@ -2,14 +2,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
         android:allowBackup="true"
-        android:theme="@style/NomadTheme"
+        android:theme="@style/NomadSetupTheme"
         android:icon="@drawable/nomad_icon"
         android:label="@string/app_name">
         <activity
             android:name=".SetupActivity"
             android:label="@string/app_name"
             android:exported="true"
-            android:theme="@style/NomadTheme"
+            android:theme="@style/NomadSetupTheme"
             android:windowSoftInputMode="stateAlwaysHidden|adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
