@@ -75,9 +75,15 @@ implements OnTouchListener
         @Override
         public void run()
         {
-            if (mView == null || !mLongPress) return;
-            onKeyRepeat(keyCode);
-            if (mView != null) mView.postDelayed(this, resources.KEYREPEAT_DELAY_MS);
+            View owner = mView;
+            try {
+                if (mView == null || !mLongPress) return;
+                onKeyRepeat(keyCode);
+                if (mView != null) mView.postDelayed(this, resources.KEYREPEAT_DELAY_MS);
+            } catch (Throwable error) {
+                if (owner != null) CrashReports.caught(owner.getContext(), "key repeat", error);
+                try { cancel(); } catch (Throwable ignored) {}
+            }
         }
 
         public boolean onTouchEvent(View view, MotionEvent e)

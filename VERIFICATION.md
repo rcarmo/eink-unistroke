@@ -1,4 +1,36 @@
-# Version 1.0-nomad.4 verification
+# Version 1.0-nomad.5 verification
+
+18 November 2026, OpenJDK 21 / Gradle 8.9 / AGP 8.7.3 / Bun.
+
+Rui reported that version 4 crashes during use on every Android device he tested.
+No stack trace or device was available here: this VM has no /dev/kvm for an
+emulator, and the RPi4 test device refused ADB. The crash cause is unknown and was
+not reproduced. Version 5 adds failure containment and a setup-visible error report;
+it is not a verified fix.
+
+Command: `WORKSPACE_TMP_BASE=/tmp make check` (exit 0).
+
+- Nine Bun profile tests passed (44 assertions).
+- Thirty-two Robolectric API 30 tests passed, zero failures/errors/skips. New
+  WindowTouchTest (3) attaches a window token, starts input and requests show
+  through InputMethodService, then dispatches strokes, taps, held/repeating keys,
+  flicks and cursor drags through the real SoftInputWindow decor view. It also
+  injects throwing editor calls and checks that failures are contained, recorded
+  with code locations, and that the next editor start recovers.
+- Temporary probes (not committed) ran InkSessionTest and ImeLifecycleTest at
+  Robolectric API 33 and 35: 26 tests, zero failures. Robolectric could not attach
+  an API 33+ IME window token, so window-level touches ran at API 30 only.
+- Android lint: zero errors, 66 warnings.
+- Debug app and instrumentation APKs assembled; versionCode 5 / 1.0-nomad.5;
+  manifest application is NomadApplication. Both signatures verified with the
+  original certificate SHA-256
+  `e2670809c94d7d5f69d9a4b7ec55d51c37079632e5dbe6fc480000a4a9bfd55f`.
+- `git diff --check` passed.
+
+Device acceptance remains open. Full log:
+`/workspace/tmp/nomad-unistroke/logs/v5-check.log`.
+
+# Version 1.0-nomad.4 verification (previous)
 
 31 October 2026, OpenJDK 21 / Gradle 8.9 / AGP 8.7.3 / Bun 1.4.2.
 

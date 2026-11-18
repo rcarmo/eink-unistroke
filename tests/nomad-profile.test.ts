@@ -22,7 +22,7 @@ test('setup provides diagnostics, editable test field and firmware error handlin
   }
   expect(source).toMatch(/onResume\(\)[\s\S]*?refreshStatus\(\);/);
   expect(source).not.toMatch(/Settings\.(Secure|System)\.put|WRITE_SECURE_SETTINGS/);
-  expect(read('app/build.gradle.kts')).toContain('versionCode = 4');
+  expect(read('app/build.gradle.kts')).toContain('versionCode = 5');
 });
 test('high contrast monochrome writing areas and enlarged targets', () => {
   const layout = read('app/src/main/res/layout/input_method.xml');
@@ -34,7 +34,7 @@ test('high contrast monochrome writing areas and enlarged targets', () => {
 });
 test('stroke recognition precedes immediate clear in both panels', () => {
   const source = read('app/src/main/java/io/github/tmatz/hackers_unistroke_keyboard/GestureInputMethod.java');
-  expect((source.match(/super\.onGestureEnded\(overlay, e\);\s*overlay\.clear\(false\);/g) || []).length).toBe(2);
+  expect((source.match(/recognise\(overlay\);\s*overlay\.clear\(false\);/g) || []).length).toBe(2);
   expect(source).not.toContain('        setupNotification();');
   expect(source).not.toContain('vibrator.vibrate(');
 });
@@ -56,4 +56,16 @@ test('separate package and preserved upstream gesture libraries', () => {
   for (const name of ['alphabet', 'number', 'special', 'control']) {
     expect(readFileSync(new URL('../app/src/main/res/raw/gestures_' + name, import.meta.url)).length).toBeGreaterThan(100);
   }
+});
+test('failures are contained and reported in setup without editor contents', () => {
+  const manifest = read('app/src/main/AndroidManifest.xml');
+  const ime = read('app/src/main/java/io/github/tmatz/hackers_unistroke_keyboard/GestureInputMethod.java');
+  const setup = read('app/src/main/java/io/github/tmatz/hackers_unistroke_keyboard/SetupActivity.java');
+  const reports = read('app/src/main/java/io/github/tmatz/hackers_unistroke_keyboard/CrashReports.java');
+  expect(manifest).toContain('android:name=".NomadApplication"');
+  expect(ime).toContain('CrashReports.install(this)');
+  expect(ime).toContain('return failureView();');
+  expect(setup).toContain('CrashReports.last(this)');
+  expect(reports).toContain('MAX_FRAMES');
+  expect(reports).not.toContain('getTextBeforeCursor');
 });

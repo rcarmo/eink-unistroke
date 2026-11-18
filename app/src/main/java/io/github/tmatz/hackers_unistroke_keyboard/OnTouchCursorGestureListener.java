@@ -69,6 +69,17 @@ implements OnTouchListener
         @Override
         public void run()
         {
+            View owner = track.view();
+            try {
+                runState();
+            } catch (Throwable error) {
+                if (owner != null) CrashReports.caught(owner.getContext(), "cursor timer", error);
+                try { sleep(); } catch (Throwable ignored) {}
+            }
+        }
+
+        private void runState()
+        {
             switch (mState)
             {
                 case START:

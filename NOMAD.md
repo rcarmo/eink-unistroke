@@ -1,6 +1,17 @@
-# Nomad Unistroke 1.0-nomad.4
+# Nomad Unistroke 1.0-nomad.5
 
 Experimental Supernote Nomad adaptation of [Unistroke Keyboard](https://github.com/tmatz/android-unistroke-keyboard), licensed GPL-3.0. This uses upstream unistroke templates; it is not Palm's proprietary Graffiti implementation.
+
+## Version 5: crash containment and error report
+
+Rui reported that version 4 crashes during use on every Android device tried. The cause has not been identified or reproduced: local Robolectric tests pass at API 30, 33 and 35, including touches driven through the real input-method window. Version 5 does not claim to fix the crash. It makes the next failure safe and diagnosable:
+
+- IME lifecycle callbacks, input-view creation, touch listeners, stroke recognition and timers catch internal exceptions. The panel stops accepting input until the next editor starts instead of terminating the keyboard process.
+- If input-view creation fails, the keyboard shows a plain message; tapping it opens the keyboard picker.
+- An application-wide handler stores the last uncaught exception before Android's normal crash handling runs.
+- Setup shows the last error report with **Copy error report** and **Clear error report**. Reports contain version, Android/API, device model, exception types, exception messages (120-character limit) and up to 40 code locations, plus recent lifecycle lines. They never include editor text, strokes, selections or URLs, but should still be reviewed before sharing.
+
+Crashes in Android or firmware code outside this app's process or callbacks may still occur and may not appear in the report.
 
 ## Changes
 
@@ -27,7 +38,7 @@ Android's normal rendering path is used. Pen latency, ghosting, palm rejection a
 3. Open **Nomad Unistroke** in the device app list. Tap **Enable keyboard**, enable Nomad Unistroke in Android settings, return, then tap **Choose keyboard**.
 4. Select Nomad Unistroke and tap the test field. Status shows whether Android reports the keyboard as registered, enabled and selected. It refreshes when you return to setup; use **Refresh status** after dismissing the picker.
 
-This update uses the same package and signing key as versions 1–3 and should install over them. Minimum Android version is now API 21 (Nomad uses Android 11). Rui confirmed version 2 can run on Nomad, but reported inverted colours, missing keyboard in Obsidian, and a blank keyboard followed by stock-keyboard fallback in Firefox. Those failures have not been reproduced on hardware here; version 4 requires device verification. Firmware may hide the app entry, settings or picker. With authorised ADB, launch setup using `adb shell am start -n io.github.tmatz.hackers_unistroke_keyboard.nomad/io.github.tmatz.hackers_unistroke_keyboard.SetupActivity`. Inspect `adb shell ime list -s` and enable/select the component below only if it appears. Setup also displays these commands and handles missing or blocked settings screens.
+This update uses the same package and signing key as versions 1–4 and should install over them; uninstalling is not required. Minimum Android version is now API 21 (Nomad uses Android 11). Rui confirmed version 2 can run on Nomad, but reported inverted colours, missing keyboard in Obsidian, and a blank keyboard followed by stock-keyboard fallback in Firefox. Those failures have not been reproduced on hardware here. Version 4 crashed on Rui's devices; version 5 requires device verification. Firmware may hide the app entry, settings or picker. With authorised ADB, launch setup using `adb shell am start -n io.github.tmatz.hackers_unistroke_keyboard.nomad/io.github.tmatz.hackers_unistroke_keyboard.SetupActivity`. Inspect `adb shell ime list -s` and enable/select the component below only if it appears. Setup also displays these commands and handles missing or blocked settings screens.
 
 ```sh
 adb shell ime enable io.github.tmatz.hackers_unistroke_keyboard.nomad/io.github.tmatz.hackers_unistroke_keyboard.GestureInputMethod
@@ -40,9 +51,10 @@ Every keyboard can read text entered through it. Test in a disposable note, not 
 
 ## Failure diagnostics
 
-If the keyboard disappears or reverts, open setup and tap Refresh status to read the bounded lifecycle history. If you have authorised ADB access, immediately capture:
+If the keyboard shows an error message, disappears or reverts, switch to the stock keyboard, open setup and tap Refresh status. Copy the error report if one is shown. If you have authorised ADB access, immediately capture:
 
 ```sh
+adb logcat -d -b crash
 adb logcat -d -s NomadUnistroke:I AndroidRuntime:E
 adb shell ime list -s
 adb shell settings get secure default_input_method

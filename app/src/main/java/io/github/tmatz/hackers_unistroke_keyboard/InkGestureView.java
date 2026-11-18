@@ -31,6 +31,16 @@ public class InkGestureView extends GestureOverlayView {
         clear(false);
     }
     @Override public boolean dispatchTouchEvent(MotionEvent event) {
+        try {
+            return dispatchInk(event);
+        } catch (Throwable error) {
+            CrashReports.caught(getContext(), "ink touch", error);
+            inputActive = false; // Re-enabled by the next input-view start.
+            try { cancelInk(); } catch (Throwable ignored) { tracking = false; pointerId = -1; }
+            return true;
+        }
+    }
+    private boolean dispatchInk(MotionEvent event) {
         int action = event.getActionMasked();
         if (!inputActive) return true;
         if (action == MotionEvent.ACTION_DOWN) {

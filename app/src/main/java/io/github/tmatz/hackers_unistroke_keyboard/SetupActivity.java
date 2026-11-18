@@ -20,6 +20,7 @@ public class SetupActivity extends Activity {
     private TextView status;
     private TextView message;
     private TextView diagnostics;
+    private TextView crash;
 
     @Override
     public void onCreate(Bundle state) {
@@ -42,6 +43,12 @@ public class SetupActivity extends Activity {
         button(content, R.string.setup_enable, () -> openSettings(Settings.ACTION_INPUT_METHOD_SETTINGS));
         button(content, R.string.setup_choose, this::showPicker);
         button(content, R.string.setup_refresh, this::refreshStatus);
+        text(content, R.string.setup_crash_label);
+        crash = text(content, R.string.setup_crash_none);
+        crash.setTextSize(13);
+        crash.setTextIsSelectable(true);
+        button(content, R.string.setup_crash_copy, this::copyCrash);
+        button(content, R.string.setup_crash_clear, () -> { CrashReports.clear(this); refreshStatus(); });
         message = text(content, R.string.setup_firmware_notice);
         text(content, R.string.setup_test_label);
         EditText test = new EditText(this);
@@ -88,6 +95,10 @@ public class SetupActivity extends Activity {
     private void refreshStatus() {
         if (status == null) return;
         if (diagnostics != null) diagnostics.setText(ImeDiagnostics.recent(this));
+        if (crash != null) {
+            String report = CrashReports.last(this);
+            if (report.isEmpty()) crash.setText(R.string.setup_crash_none); else crash.setText(report);
+        }
         try {
             InputMethodManager manager = inputManager();
             if (manager == null) {
@@ -134,6 +145,17 @@ public class SetupActivity extends Activity {
         } catch (RuntimeException error) {
             message.setText(R.string.setup_picker_unavailable);
         }
+    }
+
+    private void copyCrash() {
+        String report = CrashReports.last(this);
+        if (report.isEmpty()) return;
+        String diagnostics = ImeDiagnostics.recent(this);
+        android.content.ClipboardManager clipboard = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+        if (clipboard == null) return;
+        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Nomad Unistroke error",
+                report + "\nRecent lifecycle:\n" + diagnostics));
+        message.setText(R.string.setup_crash_copied);
     }
 
     private TextView text(LinearLayout parent, int resource) {
