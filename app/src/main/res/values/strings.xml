@@ -42,6 +42,8 @@
     <string name="dock_keyboard_description">Dock the keyboard at the bottom of the screen</string>
     <string name="drag_handle">═══</string>
     <string name="drag_handle_description">Drag to move the floating keyboard</string>
+    <string name="switch_keyboard">KBD</string>
+    <string name="switch_keyboard_description">Switch keyboard. Tap to choose a keyboard; hold to go back to the previous one.</string>
     <string name="hide_keyboard">HIDE</string>
     <string name="reminder_button">ABC</string>
     <string name="reminder_button_symbols">#!?</string>

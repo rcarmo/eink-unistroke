@@ -248,6 +248,34 @@ implements IKeyboardService
     private boolean accepts(long token) {
         return inputViewActive && session.accepts(token) && session.owns(getCurrentInputConnection());
     }
+    /**
+     * KBD: the system keyboard picker. The keyboard stays active, because dismissing
+     * the picker does not restart input; choosing another keyboard goes through the
+     * normal finish/unbind cleanup.
+     */
+    void showKeyboardPicker() {
+        android.view.inputmethod.InputMethodManager imm =
+            (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+        ImeDiagnostics.record(this, "keyboard picker requested");
+        if (imm != null) imm.showInputMethodPicker();
+    }
+
+    /** KBD held: straight back to the previous keyboard, or the picker if there is none. */
+    @SuppressWarnings("deprecation")
+    void switchToPreviousKeyboard() {
+        boolean switched = false;
+        if (Build.VERSION.SDK_INT >= 28) {
+            switched = switchToPreviousInputMethod();
+        } else if (getWindow() != null && getWindow().getWindow() != null) {
+            android.view.inputmethod.InputMethodManager imm =
+                (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+            android.os.IBinder token = getWindow().getWindow().getAttributes().token;
+            switched = imm != null && token != null && imm.switchToLastInputMethod(token);
+        }
+        ImeDiagnostics.record(this, "previous keyboard requested, switched=" + switched);
+        if (!switched) showKeyboardPicker();
+    }
+
     private void stopGestures() {
         if (stopping) return;
         stopping = true;
@@ -389,6 +417,12 @@ implements IKeyboardService
                 reminderPrefs.edit().putInt("reminder_page", next).apply();
                 refreshReminder();
             }));
+            View switcher = view.findViewById(R.id.button_switch);
+            switcher.setOnClickListener(v -> guard("switch keyboard", GestureInputMethod.this::showKeyboardPicker));
+            switcher.setOnLongClickListener(v -> {
+                guard("previous keyboard", GestureInputMethod.this::switchToPreviousKeyboard);
+                return true;
+            });
             view.findViewById(R.id.button_hide).setOnClickListener(v -> guard("hide", () -> {
                 stopGestures();
                 requestHideSelf(0);
@@ -438,7 +472,7 @@ implements IKeyboardService
             lp.height = r.getDimensionPixelSize(compact ? R.dimen.compact_handle_height : R.dimen.handle_height);
             bar.setLayoutParams(lp);
             int barButton = r.getDimensionPixelSize(compact ? R.dimen.compact_handle_button_width : R.dimen.handle_button_width);
-            for (int id : new int[] { R.id.button_float, R.id.button_reminder, R.id.button_hide })
+            for (int id : new int[] { R.id.button_float, R.id.button_reminder, R.id.button_switch, R.id.button_hide })
             {
                 TextView button = view.findViewById(id);
                 ViewGroup.LayoutParams blp = button.getLayoutParams();

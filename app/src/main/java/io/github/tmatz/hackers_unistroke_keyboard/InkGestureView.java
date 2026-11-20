@@ -34,7 +34,7 @@ import java.util.Locale;
  * the setup screen, to tell held-back pen input from a held-back display.
  */
 public class InkGestureView extends GestureOverlayView {
-    static final long INK_HOLD_MS = 700;
+    static final long INK_HOLD_MS = 300; // v12: 700 ms felt slow on the Nomad
 
     /** Last stroke timing, in memory only. Never includes positions or recognised text. */
     static final class Stats {
@@ -100,7 +100,7 @@ public class InkGestureView extends GestureOverlayView {
         if (wanted == directWanted) return;
         directWanted = wanted;
         if (wanted) {
-            direct = new SurfaceView(getContext());
+            direct = new InkSurface(getContext());
             direct.setZOrderOnTop(true);
             direct.getHolder().setFormat(PixelFormat.TRANSLUCENT);
             direct.getHolder().addCallback(new SurfaceHolder.Callback() {
@@ -127,6 +127,31 @@ public class InkGestureView extends GestureOverlayView {
             direct = null;
         }
         invalidate();
+    }
+
+    /**
+     * The direct-ink layer must never size the keyboard. A plain SurfaceView reports
+     * all the space it is offered (v11: the keyboard filled the screen on the Nomad),
+     * so it measures as nothing and is laid out to exactly cover this view.
+     */
+    static final class InkSurface extends SurfaceView {
+        InkSurface(Context context) { super(context); }
+        @Override protected void onMeasure(int widthSpec, int heightSpec) {
+            setMeasuredDimension(exact(widthSpec), exact(heightSpec));
+        }
+        private static int exact(int spec) {
+            return MeasureSpec.getMode(spec) == MeasureSpec.EXACTLY ? MeasureSpec.getSize(spec) : 0;
+        }
+    }
+
+    @Override protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
+        super.onLayout(changed, left, top, right, bottom);
+        if (direct != null) {
+            int w = right - left, h = bottom - top;
+            direct.measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY),
+                    MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY));
+            direct.layout(0, 0, w, h);
+        }
     }
 
     /** Draw the given path (or nothing) into the direct surface and post it now. */

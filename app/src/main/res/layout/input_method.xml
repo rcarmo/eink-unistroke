@@ -43,6 +43,16 @@
                 android:layout_width="@dimen/handle_button_width"
                 android:textScaleX="0.8"/>
 
+            <Button
+                android:id="@+id/button_switch"
+                android:text="@string/switch_keyboard"
+                android:contentDescription="@string/switch_keyboard_description"
+                style="@style/NomadKey"
+                android:background="@drawable/key"
+                android:layout_height="match_parent"
+                android:layout_width="@dimen/handle_button_width"
+                android:textScaleX="0.8"/>
+
             <TextView
                 android:id="@+id/drag_handle"
                 android:text="@string/drag_handle"

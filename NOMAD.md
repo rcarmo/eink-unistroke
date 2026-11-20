@@ -1,6 +1,20 @@
-# Nomad Unistroke 1.0-nomad.11
+# Nomad Unistroke 1.0-nomad.12
 
 Experimental Supernote Nomad adaptation of [Unistroke Keyboard](https://github.com/tmatz/android-unistroke-keyboard), licensed GPL-3.0. This uses upstream unistroke templates; it is not Palm's proprietary Graffiti implementation.
+
+## Version 12: keyboard switch, shorter ink hold, direct-ink size fix
+
+- **KBD button** in the bar, docked and floating. Tap opens Android's keyboard
+  picker; dismissing it leaves this keyboard working. Hold goes straight back to
+  the previous keyboard, or opens the picker if Android reports none.
+- **Shorter ink hold.** A finished stroke now stays on screen for 300 ms instead
+  of 700 ms (Rui: the held trace felt slow). The next pen-down still clears it at
+  once.
+- **Direct-surface ink no longer resizes the keyboard.** In version 11 the ink
+  layer reported all the space it was offered, so the keyboard grew to fill the
+  screen (reproduced docked: 366 px to 1,872 px). It now takes no space of its own
+  and is laid out to cover exactly the writing area. Direct ink is still
+  experimental and off by default.
 
 ## Version 11: pen-ink diagnostics and direct-surface ink (experimental)
 
@@ -138,7 +152,7 @@ Android's normal rendering path is used. Pen latency, ghosting, palm rejection a
 3. Open **Nomad Unistroke** in the device app list. Tap **Enable keyboard**, enable Nomad Unistroke in Android settings, return, then tap **Choose keyboard**.
 4. Select Nomad Unistroke and tap the test field. Status shows whether Android reports the keyboard as registered, enabled and selected. It refreshes when you return to setup; use **Refresh status** after dismissing the picker.
 
-This update uses the same package and signing key as versions 1–10 and should install over them; uninstalling is not required. Minimum Android version is now API 21 (Nomad uses Android 11). Rui confirmed version 2 can run on Nomad, but reported inverted colours, missing keyboard in Obsidian, and a blank keyboard followed by stock-keyboard fallback in Firefox. Those failures have not been reproduced on hardware here. Version 4 crashed on tablets because of a stale tablet layout; version 6 fixes that and requires device verification. Firmware may hide the app entry, settings or picker. With authorised ADB, launch setup using `adb shell am start -n io.github.tmatz.hackers_unistroke_keyboard.nomad/io.github.tmatz.hackers_unistroke_keyboard.SetupActivity`. Inspect `adb shell ime list -s` and enable/select the component below only if it appears. Setup also displays these commands and handles missing or blocked settings screens.
+This update uses the same package and signing key as versions 1–11 and should install over them; uninstalling is not required. Minimum Android version is now API 21 (Nomad uses Android 11). Rui confirmed version 2 can run on Nomad, but reported inverted colours, missing keyboard in Obsidian, and a blank keyboard followed by stock-keyboard fallback in Firefox. Those failures have not been reproduced on hardware here. Version 4 crashed on tablets because of a stale tablet layout; version 6 fixes that and requires device verification. Firmware may hide the app entry, settings or picker. With authorised ADB, launch setup using `adb shell am start -n io.github.tmatz.hackers_unistroke_keyboard.nomad/io.github.tmatz.hackers_unistroke_keyboard.SetupActivity`. Inspect `adb shell ime list -s` and enable/select the component below only if it appears. Setup also displays these commands and handles missing or blocked settings screens.
 
 ```sh
 adb shell ime enable io.github.tmatz.hackers_unistroke_keyboard.nomad/io.github.tmatz.hackers_unistroke_keyboard.GestureInputMethod

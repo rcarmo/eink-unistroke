@@ -144,6 +144,52 @@ public class InkRendererTest {
         ime.onDestroy();
     }
 
+    private int[] panelSize(View decor) {
+        View panel = decor.findViewById(R.id.keyboard_panel);
+        return new int[] {panel.getWidth(), panel.getHeight()};
+    }
+
+    /** Rui, v11 on the Nomad: direct mode made the floating keyboard fill the screen. */
+    @Test public void directSurfaceNeverChangesKeyboardSize() {
+        prefs().edit().putBoolean(GestureInputMethod.INK_DIRECT, false).commit();
+        ImeLifecycleTest.TestIme ime = harness.start();
+        View decor = ime.getWindow().getWindow().getDecorView();
+        for (boolean floating : new boolean[] {false, true}) {
+            FloatingKeyboardLayout root = decor.findViewById(R.id.keyboard_root);
+            if (root.isFloating() != floating) {
+                float[] f = harness.centre(decor.findViewById(R.id.button_float));
+                harness.stroke(decor, f[0], f[1], 0, 0, 1, 10);
+                harness.idle(100);
+            }
+            assertEquals(floating, ((FloatingKeyboardLayout) decor.findViewById(R.id.keyboard_root)).isFloating());
+            prefs().edit().putBoolean(GestureInputMethod.INK_DIRECT, false).commit();
+            harness.idle(100);
+            int[] standard = panelSize(decor);
+            prefs().edit().putBoolean(GestureInputMethod.INK_DIRECT, true).commit();
+            harness.idle(100);
+            int[] direct = panelSize(decor);
+            String mode = floating ? "floating" : "docked";
+            assertEquals(mode + " width", standard[0], direct[0]);
+            assertEquals(mode + " height", standard[1], direct[1]);
+            for (int id : new int[] {R.id.gestures_overlay, R.id.gestures_overlay_num}) {
+                InkGestureView ink = decor.findViewById(id);
+                SurfaceView surface = surfaceOf(ink);
+                assertNotNull(surface);
+                if (ink.getVisibility() != View.VISIBLE) continue;
+                assertEquals(mode + " surface covers the writing area", ink.getWidth(), surface.getWidth());
+                assertEquals(ink.getHeight(), surface.getHeight());
+            }
+            // Recreated input view (rotation): still the same size with direct ink on.
+            View recreated = ime.onCreateInputView();
+            ime.setInputView(recreated);
+            ime.onStartInputView(ime.editor, false);
+            harness.idle(100);
+            assertArrayEquals(mode + " after recreation", standard, panelSize(decor));
+        }
+        prefs().edit().putBoolean(GestureInputMethod.INK_DIRECT, false).commit();
+        ime.onDestroy();
+    }
+
     @Test public void setupTogglesInkModeAndShowsLastStroke() {
         prefs().edit().putBoolean(GestureInputMethod.INK_DIRECT, false).commit();
         ImeLifecycleTest.TestIme ime = harness.start();

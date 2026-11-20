@@ -1,4 +1,30 @@
-# Version 1.0-nomad.11 verification
+# Version 1.0-nomad.12 verification
+
+20 November 2026, after Rui's Nomad report that direct-surface ink made the
+floating keyboard fill the screen, his request for a keyboard-switch button, and
+"the persisted trace feels slow". Local results only.
+
+Command: `WORKSPACE_TMP_BASE=/tmp make clean && WORKSPACE_TMP_BASE=/tmp make check`
+(exit 0). Log: `/workspace/tmp/nomad-unistroke/logs/v12-check.log`. 16 Bun tests,
+55 Robolectric API 30 tests, lint 0 errors / 58 warnings.
+
+- `InkRendererTest.directSurfaceNeverChangesKeyboardSize`: failed before the fix
+  (docked panel height 366 px with standard ink, 1,872 px with direct ink). After
+  it, panel width and height are identical with direct ink on and off, docked
+  and floating, the surface exactly covers each visible writing area, and sizes
+  survive input-view recreation.
+- `KeyboardSwitchTest`: KBD sits between ABC and the grip at the same size as the
+  other bar buttons, docked and floating. A real tap requests the system picker,
+  and strokes still type afterwards. Holding it requests the previous keyboard and
+  falls back to the picker when none is reported. No error reports.
+- Ink hold is 300 ms; `InkHoldReminderTest` still checks held at 200 ms, cleared
+  by 400 ms, and cleared at once by the next pen-down.
+
+Not verified: the picker and previous-keyboard switch on the Nomad's firmware
+(Robolectric does not show the system picker), direct ink on real hardware, and
+whether 300 ms is long enough for the panel to show the finished stroke.
+
+# Version 1.0-nomad.11 verification (previous)
 
 20 November 2026, after Rui reported on the Nomad that ink appears only once the
 pen lifts. Local results only; the cause on the Nomad is not yet established.
