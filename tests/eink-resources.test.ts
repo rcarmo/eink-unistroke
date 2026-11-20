@@ -1,0 +1,63 @@
+// Static e-ink guard: keyboard and setup resources use only pure black, pure white or
+// transparency, outline-only key states, no animation resources and no colour emoji.
+import { describe, expect, test } from "bun:test";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+
+const res = join(import.meta.dir, "..", "app", "src", "main", "res");
+const files = (dir: string): string[] =>
+  readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    return statSync(path).isDirectory() ? files(path) : [path];
+  });
+const xml = files(res).filter((f) => f.endsWith(".xml") && !/mipmap|nomad_icon|ic_launcher/.test(f));
+const read = (f: string) => readFileSync(f, "utf8").replace(/<!--[\s\S]*?-->/g, "");
+
+const allowed = new Set(["000", "fff", "000000", "ffffff", "ff000000", "ffffffff", "00000000", "00ffffff"]);
+
+describe("e-ink resources", () => {
+  test("only black, white or transparent colour literals", () => {
+    const bad: string[] = [];
+    for (const f of xml) {
+      for (const m of read(f).matchAll(/#([0-9a-fA-F]{3,8})\b/g)) {
+        if (!allowed.has(m[1].toLowerCase())) bad.push(`${f.slice(res.length + 1)}: #${m[1]}`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
+  test("key states are outlines on white, never filled", () => {
+    for (const name of ["button", "button_active", "button_locked", "panel", "keyboard_frame"]) {
+      const body = read(join(res, "drawable", `${name}.xml`));
+      expect(body).toContain("<stroke");
+      for (const m of body.matchAll(/<solid android:color="([^"]+)"/g)) expect(m[1].toUpperCase()).toBe("#FFFFFFFF");
+      expect(body).not.toMatch(/gradient|ripple|android:alpha/);
+    }
+    // Active = thicker outline, locked = double outline.
+    expect(read(join(res, "drawable", "button_active.xml"))).toContain('android:width="4dp"');
+    expect(read(join(res, "drawable", "button_locked.xml")).match(/<stroke/g)?.length).toBe(2);
+  });
+
+  test("no animations, ripples, Material button style or emoji glyphs", () => {
+    expect(files(res).some((f) => /[\\/](anim|animator)[\\/]/.test(f))).toBe(false);
+    for (const f of xml) {
+      const body = read(f);
+      expect(body).not.toContain("buttonStyleSmall");
+      expect(body).not.toMatch(/ripple|selectableItemBackground/);
+      expect(body).not.toMatch(/\uFE0F|[\u{1F300}-\u{1FAFF}]|[\u2B05-\u2B07]/u);
+    }
+    for (const styles of ["values/styles.xml", "values-v29/styles.xml"]) {
+      const body = read(join(res, styles));
+      expect(body).toContain('<item name="android:windowAnimationStyle">@null</item>');
+      expect(body).toContain('<item name="android:stateListAnimator">@null</item>');
+    }
+  });
+
+  test("ink is black and does not fade", () => {
+    const layout = read(join(res, "layout", "input_method.xml"));
+    expect(layout).not.toMatch(/fadeEnabled="true"/);
+    for (const m of layout.matchAll(/android:(gestureColor|uncertainGestureColor|textColor)="([^"]+)"/g)) {
+      expect(["#FF000000", "#000000", "@color/gesture_color", "@color/text_color"]).toContain(m[2]);
+    }
+  });
+});

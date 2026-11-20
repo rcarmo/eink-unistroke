@@ -1,4 +1,48 @@
-# Version 1.0-nomad.6 verification
+# Version 1.0-nomad.7 verification
+
+20 November 2026. E-ink styling (black and white, outlines only) and a floating
+keyboard. Device acceptance is still open: these are local Robolectric/resource
+results, not tests on the M10C or Nomad.
+
+Command: `WORKSPACE_TMP_BASE=/tmp make clean && WORKSPACE_TMP_BASE=/tmp make check`
+(exit 0). Log: `/workspace/tmp/nomad-unistroke/logs/v7-check.log`.
+
+- 14 Bun tests passed, including new `tests/eink-resources.test.ts`: colour literals
+  are black, white or transparent; key-state drawables have white faces and black
+  outlines (active 4 dp, locked double); no animation, ripple, Material button
+  style or emoji glyph; window animation and state-list animators are null; ink is
+  black and does not fade.
+- 43 Robolectric API 30 tests passed (previous 38, plus):
+  - `FloatingKeyboardTest` (3: phone, Nomad-sized sw702dp portrait, sw800dp
+    landscape): FLOAT/DOCK through real window touches; panel narrower than the
+    window; `onComputeInsets` returns `TOUCHABLE_INSETS_REGION` equal to the panel
+    bounds and content/visible insets at the window bottom, so the app is not
+    resized; dragging clamps to the margins and the touch region follows; a
+    stroke and RET still write while floating; mode/position survive input-view
+    recreation; docking restores normal insets; HIDE records no failure.
+  - `EinkRenderTest` (2, native graphics): draws docked, inking, SHIFT active,
+    SHIFT locked, extra keys, floating window and setup. All pixels are neutral
+    grey (no colour), under 5% are between near-black and near-white
+    (anti-aliasing), faces are white and outlines black, the IME window has no
+    animation or dim, and the floating root draws nothing outside the panel.
+  - `ImeLifecycleTest` now expects a transparent root with an opaque outlined
+    panel (needed for floating mode).
+- An independent model review of the rendered PNGs found no filled or coloured
+  keyboard regions and confirmed active and locked SHIFT are distinguishable. It
+  flagged the grey setup scrollbar, which is now disabled. Remaining comments
+  (unlabelled writing areas, sparse upstream extra-key layout, small arrows) are
+  cosmetic and unchanged.
+- Android lint: zero errors, 60 warnings (one new `ClickableViewAccessibility` on
+  the non-clickable drag grip).
+- APK: versionCode 7 / 1.0-nomad.7, only `res/layout/input_method.xml`, same
+  certificate SHA-256
+  `e2670809c94d7d5f69d9a4b7ec55d51c37079632e5dbe6fc480000a4a9bfd55f`.
+
+Not verified: real e-ink refresh/ghosting, real IME touchable-region pass-through
+in Firefox/Obsidian, drag smoothness on the Nomad, and firmware handling of a
+full-height IME window with a region touch area.
+
+# Version 1.0-nomad.6 verification (previous)
 
 20 November 2026. Root cause from Rui's version 5 report (Android 14 / API 34,
 Rockchip M10C): stale `layout-sw600dp/input_method.xml` inflated plain

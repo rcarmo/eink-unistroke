@@ -31,6 +31,14 @@
     <string name="setup_crash_copy">Copy error report</string>
     <string name="setup_crash_clear">Clear error report</string>
     <string name="setup_crash_copied">Error report copied.</string>
+    <string name="float_keyboard">FLOAT</string>
+    <string name="dock_keyboard">DOCK</string>
+    <string name="float_keyboard_description">Detach the keyboard so it floats over the app</string>
+    <string name="dock_keyboard_description">Dock the keyboard at the bottom of the screen</string>
+    <string name="drag_handle">═══</string>
+    <string name="drag_handle_description">Drag to move the floating keyboard</string>
+    <string name="hide_keyboard">HIDE</string>
+    <string name="hide_keyboard_description">Hide the keyboard</string>
     <item name="setup_test_input" type="id" />
     <string name="ink_alphabet">Handwriting letters</string>
     <string name="ink_numbers">Handwriting numbers</string>

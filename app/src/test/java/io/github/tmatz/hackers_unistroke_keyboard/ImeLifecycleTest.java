@@ -93,7 +93,11 @@ public class ImeLifecycleTest {
         android.util.TypedValue forceDark = new android.util.TypedValue();
         assertTrue(ime.getTheme().resolveAttribute(android.R.attr.forceDarkAllowed, forceDark, true));
         assertEquals(0, forceDark.data);
-        assertEquals(Color.WHITE, ((android.graphics.drawable.ColorDrawable) view.getBackground()).getColor());
+        // Root stays transparent (floating mode); the panel carries the opaque white face + outline.
+        assertNull(view.getBackground());
+        android.graphics.drawable.Drawable face = view.findViewById(R.id.keyboard_panel).getBackground();
+        assertNotNull(face);
+        assertEquals(android.graphics.PixelFormat.OPAQUE, face.getOpacity());
         GestureOverlayView ink = view.findViewById(R.id.gestures_overlay);
         assertEquals(Color.BLACK, ink.getGestureColor());
         ime.onDestroy();

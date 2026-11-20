@@ -19,9 +19,9 @@ import static org.robolectric.Shadows.shadowOf;
 /** Drive touches through the real SoftInputWindow decor, as the framework does. */
 @RunWith(RobolectricTestRunner.class) @Config(sdk=30) @LooperMode(LooperMode.Mode.PAUSED)
 public class WindowTouchTest {
-    private int writes;
+    int writes;
     private boolean failing;
-    private ImeLifecycleTest.TestIme start() {
+    ImeLifecycleTest.TestIme start() {
         ImeLifecycleTest.TestIme ime = Robolectric.buildService(ImeLifecycleTest.TestIme.class).create().get();
         CrashReports.clear(ime);
         ime.connection = new BaseInputConnection(new View(ime), false) {
@@ -49,18 +49,18 @@ public class WindowTouchTest {
         assertEquals("input view creation and start must not fail", "", CrashReports.last(ime));
         return ime;
     }
-    private void idle(long ms) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms)); }
-    private void touch(View root, int action, float x, float y, long down, long t) {
+    void idle(long ms) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms)); }
+    void touch(View root, int action, float x, float y, long down, long t) {
         MotionEvent e = MotionEvent.obtain(down, t, action, x, y, 0);
         e.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);
         root.dispatchTouchEvent(e);
         e.recycle();
     }
-    private float[] centre(View v) {
+    float[] centre(View v) {
         int[] at = new int[2]; v.getLocationInWindow(at);
         return new float[] {at[0] + v.getWidth() / 2f, at[1] + v.getHeight() / 2f};
     }
-    private void stroke(View root, float x0, float y0, float dx, float dy, int steps, long stepMs) {
+    void stroke(View root, float x0, float y0, float dx, float dy, int steps, long stepMs) {
         long down = SystemClock.uptimeMillis();
         touch(root, MotionEvent.ACTION_DOWN, x0, y0, down, down);
         for (int i = 1; i <= steps; i++) {

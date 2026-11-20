@@ -22,7 +22,7 @@ test('setup provides diagnostics, editable test field and firmware error handlin
   }
   expect(source).toMatch(/onResume\(\)[\s\S]*?refreshStatus\(\);/);
   expect(source).not.toMatch(/Settings\.(Secure|System)\.put|WRITE_SECURE_SETTINGS/);
-  expect(read('app/build.gradle.kts')).toContain('versionCode = 6');
+  expect(read('app/build.gradle.kts')).toContain('versionCode = 7');
 });
 test('high contrast monochrome writing areas and enlarged targets', () => {
   const layout = read('app/src/main/res/layout/input_method.xml');

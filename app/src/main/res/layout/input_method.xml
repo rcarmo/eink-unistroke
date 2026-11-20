@@ -1,168 +1,216 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
+<!-- Docked: the panel fills the bottom of the IME window. Floating: the root
+     takes the whole IME window (transparent, not touchable) and the panel is
+     placed and dragged within it; see FloatingKeyboardLayout and onComputeInsets. -->
+<io.github.tmatz.hackers_unistroke_keyboard.FloatingKeyboardLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/keyboard_root"
     android:layout_height="wrap_content"
-    android:layout_width="match_parent"
-    android:orientation="vertical"
-    android:background="#FFFFFF">
+    android:layout_width="match_parent">
 
     <LinearLayout
+        android:id="@+id/keyboard_panel"
+        android:layout_height="wrap_content"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="horizontal"
-        android:scrollbars="none"
-        android:padding="3dip">
+        android:orientation="vertical"
+        android:background="@drawable/keyboard_frame">
 
         <LinearLayout
-            android:layout_height="match_parent"
-            android:layout_width="wrap_content"
-            android:orientation="vertical"
-            android:id="@+id/left_panel">
+            android:id="@+id/handle_bar"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/handle_height"
+            android:orientation="horizontal">
 
             <Button
-                android:id="@+id/button_ctrl"
-                android:text="CTRL"
-                android:tag="ctrl_left"
-                style="?android:attr/buttonStyleSmall"
+                android:id="@+id/button_float"
+                android:text="@string/float_keyboard"
+                android:contentDescription="@string/float_keyboard_description"
+                style="@style/NomadKey"
+                android:layout_height="match_parent"
+                android:layout_width="@dimen/handle_button_width"
+                android:textScaleX="0.8"/>
+
+            <TextView
+                android:id="@+id/drag_handle"
+                android:text="@string/drag_handle"
+                android:contentDescription="@string/drag_handle_description"
+                android:layout_width="0dip"
                 android:layout_weight="1.0"
-                android:layout_height="@dimen/button_height"
-                android:layout_width="@dimen/button_width"
-                android:textScaleX="0.6"
-                android:background="@drawable/button"
-                android:textColor="@color/text_color"/>
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:textColor="#FF000000"
+                android:background="@drawable/button"/>
 
             <Button
-                android:id="@+id/button_shift"
-                android:text="SHIFT"
-                android:tag="shift_left"
-                style="?android:attr/buttonStyleSmall"
-                android:layout_weight="1.0"
-                android:layout_height="@dimen/button_height"
-                android:layout_width="@dimen/button_width"
-                android:textScaleX="0.6"
-                android:background="@drawable/button"
-                android:textColor="@color/text_color"/>
-
-            <Button
-                android:id="@+id/button_alt"
-                android:text="ALT"
-                android:tag="alt_left"
-                style="?android:attr/buttonStyleSmall"
-                android:layout_height="@dimen/button_height"
-                android:layout_width="@dimen/button_width"
-                android:textScaleX="0.6"
-                android:background="@drawable/button"
-                android:textColor="@color/text_color"/>
+                android:id="@+id/button_hide"
+                android:text="@string/hide_keyboard"
+                android:contentDescription="@string/hide_keyboard_description"
+                style="@style/NomadKey"
+                android:layout_height="match_parent"
+                android:layout_width="@dimen/handle_button_width"
+                android:textScaleX="0.8"/>
 
         </LinearLayout>
 
-        <FrameLayout
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_width="0dip"
-            android:layout_weight="1.0"
-            android:id="@+id/center_panel">
+            android:orientation="horizontal"
+            android:scrollbars="none"
+            android:padding="3dip">
 
             <LinearLayout
                 android:layout_height="match_parent"
-                android:layout_width="match_parent"
-                android:orientation="horizontal"
-                android:id="@+id/gesture_area">
+                android:layout_width="wrap_content"
+                android:orientation="vertical"
+                android:id="@+id/left_panel">
 
-                <io.github.tmatz.hackers_unistroke_keyboard.InkGestureView
-                    android:id="@+id/gestures_overlay"
-                    android:contentDescription="@string/ink_alphabet"
-                    android:layout_width="0dip"
-                    android:layout_height="match_parent"
-                    android:orientation="vertical"
-                    android:gestureStrokeType="single"
-                    android:fadeEnabled="false"
-                    android:gestureColor="#FF000000"
-                    android:uncertainGestureColor="#FF000000"
-                    android:background="#FFFFFF"
-                    android:layout_weight="4.0"
-                    android:layout_margin="@dimen/layout_margin">
+                <Button
+                    android:id="@+id/button_ctrl"
+                    android:text="CTRL"
+                    android:tag="ctrl_left"
+                    style="@style/NomadKey"
+                    android:layout_weight="1.0"
+                    android:layout_height="@dimen/button_height"
+                    android:layout_width="@dimen/button_width"
+                    android:textScaleX="0.6"
+                    android:background="@drawable/button"
+                    android:textColor="@color/text_color"/>
 
-                    <TextView
-                        android:id="@+id/info"
-                        android:layout_height="match_parent"
-                        android:layout_width="match_parent"
-                        android:textColor="#C6C6C6"
-                        android:padding="10dp"/>
+                <Button
+                    android:id="@+id/button_shift"
+                    android:text="SHIFT"
+                    android:tag="shift_left"
+                    style="@style/NomadKey"
+                    android:layout_weight="1.0"
+                    android:layout_height="@dimen/button_height"
+                    android:layout_width="@dimen/button_width"
+                    android:textScaleX="0.6"
+                    android:background="@drawable/button"
+                    android:textColor="@color/text_color"/>
 
-                </io.github.tmatz.hackers_unistroke_keyboard.InkGestureView>
-
-                <io.github.tmatz.hackers_unistroke_keyboard.InkGestureView
-                    android:id="@+id/gestures_overlay_num"
-                    android:contentDescription="@string/ink_numbers"
-                    android:layout_width="0dip"
-                    android:layout_height="match_parent"
-                    android:orientation="vertical"
-                    android:gestureStrokeType="single"
-                    android:fadeEnabled="false"
-                    android:gestureColor="#FF000000"
-                    android:uncertainGestureColor="#FF000000"
-                    android:background="#FFFFFF"
-                    android:layout_weight="3.0"
-                    android:layout_margin="@dimen/layout_margin">
-
-                    <TextView
-                        android:id="@+id/info_num"
-                        android:layout_height="match_parent"
-                        android:layout_width="match_parent"
-                        android:textColor="#C6C6C6"
-                        android:padding="10dp"/>
-
-                </io.github.tmatz.hackers_unistroke_keyboard.InkGestureView>
+                <Button
+                    android:id="@+id/button_alt"
+                    android:text="ALT"
+                    android:tag="alt_left"
+                    style="@style/NomadKey"
+                    android:layout_height="@dimen/button_height"
+                    android:layout_width="@dimen/button_width"
+                    android:textScaleX="0.6"
+                    android:background="@drawable/button"
+                    android:textColor="@color/text_color"/>
 
             </LinearLayout>
 
-            <include layout="@layout/keyboard" android:id="@+id/keyboard_area" />
-
-        </FrameLayout>
-
-        <LinearLayout
-            android:layout_height="match_parent"
-            android:layout_width="wrap_content"
-            android:orientation="vertical"
-            android:id="@+id/right_panel">
-
-            <Button
-                android:id="@+id/button_del"
-                android:text="BS"
-                android:tag="del"
-                style="?android:attr/buttonStyleSmall"
+            <FrameLayout
+                android:layout_height="match_parent"
+                android:layout_width="0dip"
                 android:layout_weight="1.0"
-                android:layout_height="@dimen/button_height"
-                android:layout_width="@dimen/button_width"
-                android:textScaleX="0.6"
-                android:background="@drawable/button"
-                android:textColor="@color/text_color"/>
+                android:id="@+id/center_panel">
 
-            <Button
-                android:id="@+id/button_enter"
-                android:text="RET"
-                android:tag="enter"
-                style="?android:attr/buttonStyleSmall"
-                android:layout_weight="1.0"
-                android:layout_height="@dimen/button_height"
-                android:layout_width="@dimen/button_width"
-                android:textScaleX="0.6"
-                android:background="@drawable/button"
-                android:textColor="@color/text_color"/>
+                <LinearLayout
+                    android:layout_height="match_parent"
+                    android:layout_width="match_parent"
+                    android:orientation="horizontal"
+                    android:id="@+id/gesture_area">
 
-            <Button
-                android:id="@+id/button_key"
-                android:text="KEY"
-                style="?android:attr/buttonStyleSmall"
-                android:layout_height="@dimen/button_height"
-                android:layout_width="@dimen/button_width"
-                android:textScaleX="0.6"
-                android:background="@drawable/button"
-                android:textColor="@color/text_color"/>
+                    <io.github.tmatz.hackers_unistroke_keyboard.InkGestureView
+                        android:id="@+id/gestures_overlay"
+                        android:contentDescription="@string/ink_alphabet"
+                        android:layout_width="0dip"
+                        android:layout_height="match_parent"
+                        android:orientation="vertical"
+                        android:gestureStrokeType="single"
+                        android:fadeEnabled="false"
+                        android:gestureColor="#FF000000"
+                        android:uncertainGestureColor="#FF000000"
+                        android:background="@drawable/panel"
+                        android:layout_weight="4.0"
+                        android:layout_margin="@dimen/layout_margin">
+
+                        <TextView
+                            android:id="@+id/info"
+                            android:layout_height="match_parent"
+                            android:layout_width="match_parent"
+                            android:textColor="#FF000000"
+                            android:padding="10dp"/>
+
+                    </io.github.tmatz.hackers_unistroke_keyboard.InkGestureView>
+
+                    <io.github.tmatz.hackers_unistroke_keyboard.InkGestureView
+                        android:id="@+id/gestures_overlay_num"
+                        android:contentDescription="@string/ink_numbers"
+                        android:layout_width="0dip"
+                        android:layout_height="match_parent"
+                        android:orientation="vertical"
+                        android:gestureStrokeType="single"
+                        android:fadeEnabled="false"
+                        android:gestureColor="#FF000000"
+                        android:uncertainGestureColor="#FF000000"
+                        android:background="@drawable/panel"
+                        android:layout_weight="3.0"
+                        android:layout_margin="@dimen/layout_margin">
+
+                        <TextView
+                            android:id="@+id/info_num"
+                            android:layout_height="match_parent"
+                            android:layout_width="match_parent"
+                            android:textColor="#FF000000"
+                            android:padding="10dp"/>
+
+                    </io.github.tmatz.hackers_unistroke_keyboard.InkGestureView>
+
+                </LinearLayout>
+
+                <include layout="@layout/keyboard" android:id="@+id/keyboard_area" />
+
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_height="match_parent"
+                android:layout_width="wrap_content"
+                android:orientation="vertical"
+                android:id="@+id/right_panel">
+
+                <Button
+                    android:id="@+id/button_del"
+                    android:text="BS"
+                    android:tag="del"
+                    style="@style/NomadKey"
+                    android:layout_weight="1.0"
+                    android:layout_height="@dimen/button_height"
+                    android:layout_width="@dimen/button_width"
+                    android:textScaleX="0.6"
+                    android:background="@drawable/button"
+                    android:textColor="@color/text_color"/>
+
+                <Button
+                    android:id="@+id/button_enter"
+                    android:text="RET"
+                    android:tag="enter"
+                    style="@style/NomadKey"
+                    android:layout_weight="1.0"
+                    android:layout_height="@dimen/button_height"
+                    android:layout_width="@dimen/button_width"
+                    android:textScaleX="0.6"
+                    android:background="@drawable/button"
+                    android:textColor="@color/text_color"/>
+
+                <Button
+                    android:id="@+id/button_key"
+                    android:text="KEY"
+                    style="@style/NomadKey"
+                    android:layout_height="@dimen/button_height"
+                    android:layout_width="@dimen/button_width"
+                    android:textScaleX="0.6"
+                    android:background="@drawable/button"
+                    android:textColor="@color/text_color"/>
+
+            </LinearLayout>
 
         </LinearLayout>
 
+
     </LinearLayout>
 
-</LinearLayout>
-
+</io.github.tmatz.hackers_unistroke_keyboard.FloatingKeyboardLayout>

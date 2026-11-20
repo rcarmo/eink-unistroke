@@ -6,4 +6,8 @@
     <dimen name="period_tolerance">5dip</dimen>
     <dimen name="layout_margin">3dip</dimen>
     <dimen name="gestures_overlay_num_width">0dip</dimen>    
+    <dimen name="handle_height">36dip</dimen>
+    <dimen name="handle_button_width">72dip</dimen>
+    <dimen name="floating_max_width">560dip</dimen>
+    <dimen name="floating_margin">8dip</dimen>
 </resources>

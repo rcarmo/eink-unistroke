@@ -19,7 +19,7 @@
             android:layout_width="@dimen/button_width"
             android:layout_weight="1.0"
             android:background="@drawable/button"
-            style="?android:attr/buttonStyleSmall"
+            style="@style/NomadKey"
             android:textColor="@color/text_color"/>
 
         <Button
@@ -29,7 +29,7 @@
             android:layout_height="match_parent"
             android:layout_width="@dimen/button_width"
             android:layout_weight="1.0"
-            style="?android:attr/buttonStyleSmall"
+            style="@style/NomadKey"
             android:background="@drawable/button"
             android:textColor="@color/text_color"/>
 
@@ -40,7 +40,7 @@
             android:layout_height="match_parent"
             android:layout_width="@dimen/button_width"
             android:layout_weight="1.0"
-            style="?android:attr/buttonStyleSmall"
+            style="@style/NomadKey"
             android:background="@drawable/button"
             android:textColor="@color/text_color"/>
 
@@ -51,18 +51,18 @@
             android:layout_height="match_parent"
             android:layout_width="@dimen/button_width"
             android:layout_weight="1.0"
-            style="?android:attr/buttonStyleSmall"
+            style="@style/NomadKey"
             android:background="@drawable/button"
             android:textColor="@color/text_color"/>
 
         <Button
             android:id="@+id/keyboard_button_dpad_up"
-            android:text="⬆️"
+            android:text="↑"
             android:tag="dpad_up"
             android:layout_height="match_parent"
             android:layout_width="@dimen/button_width"
             android:layout_weight="1.0"
-            style="?android:attr/buttonStyleSmall"
+            style="@style/NomadKey"
             android:textScaleX="1.0"
             android:background="@drawable/button"
             android:textColor="@color/text_color"/>
@@ -72,7 +72,7 @@
             android:layout_height="match_parent"
             android:layout_width="@dimen/button_width"
             android:layout_weight="1.0"
-            style="?android:attr/buttonStyleSmall"
+            style="@style/NomadKey"
             android:background="@drawable/button"
             android:textColor="@color/text_color"
             android:visibility="invisible"/>
@@ -84,7 +84,7 @@
             android:layout_height="match_parent"
             android:layout_width="@dimen/button_width"
             android:layout_weight="1.0"
-            style="?android:attr/buttonStyleSmall"
+            style="@style/NomadKey"
             android:textScaleX="0.6"
             android:background="@drawable/button"
             android:textColor="@color/text_color"/>
@@ -102,7 +102,7 @@
             android:layout_height="match_parent"
             android:layout_width="@dimen/button_width"
             android:layout_weight="1.0"
-            style="?android:attr/buttonStyleSmall"
+            style="@style/NomadKey"
             android:background="@drawable/button"
             android:textColor="@color/text_color"
             android:visibility="invisible"/>
@@ -112,7 +112,7 @@
             android:layout_height="match_parent"
             android:layout_width="@dimen/button_width"
             android:layout_weight="1.0"
-            style="?android:attr/buttonStyleSmall"
+            style="@style/NomadKey"
             android:visibility="invisible"
             android:textColor="@color/text_color"/>
 
@@ -121,19 +121,18 @@
             android:layout_height="match_parent"
             android:layout_width="@dimen/button_width"
             android:layout_weight="1.0"
-            style="?android:attr/buttonStyleSmall"
+            style="@style/NomadKey"
             android:visibility="invisible"
             android:textColor="@color/text_color"/>
 
         <Button
             android:id="@+id/keyboard_button_dpad_left"
-            android:text="⬅️"
+            android:text="←"
             android:tag="dpad_left"
             android:layout_height="match_parent"
             android:layout_width="@dimen/button_width"
             android:layout_weight="1.0"
-            style="?android:attr/buttonStyleSmall"
-            android:src="@android:drawable/ic_menu_close_clear_cancel"
+            style="@style/NomadKey"
             android:textScaleX="1.0"
             android:background="@drawable/button"
             android:textColor="@color/text_color"/>
@@ -143,19 +142,18 @@
             android:layout_height="match_parent"
             android:layout_width="@dimen/button_width"
             android:layout_weight="1.0"
-            style="?android:attr/buttonStyleSmall"
+            style="@style/NomadKey"
             android:visibility="invisible"
             android:textColor="@color/text_color"/>
 
         <Button
             android:id="@+id/keyboard_button_dpad_right"
-            android:text="️➡️"
+            android:text="→"
             android:tag="dpad_right"
             android:layout_height="match_parent"
             android:layout_width="@dimen/button_width"
             android:layout_weight="1.0"
-            style="?android:attr/buttonStyleSmall"
-            android:src="@android:drawable/ic_menu_close_clear_cancel"
+            style="@style/NomadKey"
             android:textScaleX="1.0"
             android:background="@drawable/button"
             android:textColor="@color/text_color"/>
@@ -167,7 +165,7 @@
             android:layout_height="match_parent"
             android:layout_width="@dimen/button_width"
             android:layout_weight="1.0"
-            style="?android:attr/buttonStyleSmall"
+            style="@style/NomadKey"
             android:textScaleX="0.6"
             android:background="@drawable/button"
             android:textColor="@color/text_color"/>
@@ -187,7 +185,7 @@
             android:layout_height="match_parent"
             android:layout_width="@dimen/button_width"
             android:layout_weight="1.0"
-            style="?android:attr/buttonStyleSmall"
+            style="@style/NomadKey"
             android:background="@drawable/button"
             android:textColor="@color/text_color"/>
 
@@ -198,7 +196,7 @@
             android:layout_height="match_parent"
             android:layout_width="@dimen/button_width"
             android:layout_weight="1.0"
-            style="?android:attr/buttonStyleSmall"
+            style="@style/NomadKey"
             android:background="@drawable/button"
             android:textColor="@color/text_color"/>
 
@@ -209,7 +207,7 @@
             android:layout_height="match_parent"
             android:layout_width="@dimen/button_width"
             android:layout_weight="1.0"
-            style="?android:attr/buttonStyleSmall"
+            style="@style/NomadKey"
             android:background="@drawable/button"
             android:textColor="@color/text_color"/>
 
@@ -220,18 +218,18 @@
             android:layout_height="match_parent"
             android:layout_width="@dimen/button_width"
             android:layout_weight="1.0"
-            style="?android:attr/buttonStyleSmall"
+            style="@style/NomadKey"
             android:background="@drawable/button"
             android:textColor="@color/text_color"/>
 
         <Button
             android:id="@+id/keyboard_button_dpad_down"
             android:tag="dpad_down"
-            android:text="⬇️"
+            android:text="↓"
             android:layout_height="match_parent"
             android:layout_width="@dimen/button_width"
             android:layout_weight="1.0"
-            style="?android:attr/buttonStyleSmall"
+            style="@style/NomadKey"
             android:textScaleX="1.0"
             android:background="@drawable/button"
             android:textColor="@color/text_color"/>
@@ -241,7 +239,7 @@
             android:layout_height="match_parent"
             android:layout_width="@dimen/button_width"
             android:layout_weight="1.0"
-            style="?android:attr/buttonStyleSmall"
+            style="@style/NomadKey"
             android:visibility="invisible"
             android:textColor="@color/text_color"/>
 
@@ -252,7 +250,7 @@
             android:layout_height="match_parent"
             android:layout_width="@dimen/button_width"
             android:layout_weight="1.0"
-            style="?android:attr/buttonStyleSmall"
+            style="@style/NomadKey"
             android:textScaleX="0.6"
             android:background="@drawable/button"
             android:textColor="@color/text_color"/>

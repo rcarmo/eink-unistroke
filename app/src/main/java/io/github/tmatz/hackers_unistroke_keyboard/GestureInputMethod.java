@@ -175,6 +175,33 @@ implements IKeyboardService
         super.onConfigurationChanged(config);
     }
 
+    static final String LAYOUT_PREFS = "keyboard_layout";
+    private FloatingKeyboardLayout floatingRoot;
+    private final android.graphics.Rect panelRect = new android.graphics.Rect();
+    private final int[] rootLocation = new int[2];
+
+    /**
+     * Floating mode: the IME window covers the screen but only the panel is touchable,
+     * and the app is not resized or panned (content/visible insets at the window bottom).
+     */
+    @Override
+    public void onComputeInsets(Insets outInsets)
+    {
+        super.onComputeInsets(outInsets);
+        guard("insets", () -> {
+            FloatingKeyboardLayout root = floatingRoot;
+            if (root == null || !root.isFloating() || !root.isAttachedToWindow() || root.getHeight() == 0) return;
+            View decor = getWindow().getWindow().getDecorView();
+            root.getLocationInWindow(rootLocation);
+            root.panelBounds(panelRect);
+            panelRect.offset(rootLocation[0], rootLocation[1]);
+            outInsets.contentTopInsets = decor.getHeight();
+            outInsets.visibleTopInsets = decor.getHeight();
+            outInsets.touchableInsets = Insets.TOUCHABLE_INSETS_REGION;
+            outInsets.touchableRegion.set(panelRect);
+        });
+    }
+
     /** Run IME work without letting one defect kill the input method process. */
     boolean guard(String where, Runnable step) {
         try {
@@ -285,6 +312,60 @@ implements IKeyboardService
         private long strokeGeneration = -1;
         private long cursorGeneration = -1;
         private long viewGeneration;
+        private void setupFloating(View view)
+        {
+            final FloatingKeyboardLayout root = (FloatingKeyboardLayout) view;
+            final android.content.SharedPreferences prefs = getSharedPreferences(LAYOUT_PREFS, MODE_PRIVATE);
+            root.setFloating(prefs.getBoolean("floating", false), prefs.getFloat("x", 0.5f), prefs.getFloat("y", 1f));
+            floatingRoot = root;
+            final Button toggle = view.findViewById(R.id.button_float);
+            final Runnable label = () -> {
+                toggle.setText(root.isFloating() ? R.string.dock_keyboard : R.string.float_keyboard);
+                toggle.setContentDescription(getString(root.isFloating()
+                        ? R.string.dock_keyboard_description : R.string.float_keyboard_description));
+            };
+            label.run();
+            toggle.setOnClickListener(v -> guard("float toggle", () -> {
+                stopGestures();
+                root.setFloating(!root.isFloating(), root.fractionX(), root.fractionY());
+                saveFloating(root);
+                label.run();
+                activateInputView();
+                ImeDiagnostics.record(GestureInputMethod.this, "keyboard " + (root.isFloating() ? "floating" : "docked"));
+            }));
+            view.findViewById(R.id.button_hide).setOnClickListener(v -> guard("hide", () -> {
+                stopGestures();
+                requestHideSelf(0);
+            }));
+            final float[] last = new float[2];
+            view.findViewById(R.id.drag_handle).setOnTouchListener(guarded("drag", (v, e) -> {
+                switch (e.getActionMasked()) {
+                    case MotionEvent.ACTION_DOWN:
+                        last[0] = e.getRawX(); last[1] = e.getRawY();
+                        return true;
+                    case MotionEvent.ACTION_MOVE:
+                        root.moveBy(e.getRawX() - last[0], e.getRawY() - last[1]);
+                        last[0] = e.getRawX(); last[1] = e.getRawY();
+                        return true;
+                    case MotionEvent.ACTION_UP:
+                    case MotionEvent.ACTION_CANCEL:
+                        saveFloating(root);
+                        return true;
+                    default:
+                        return true;
+                }
+            }));
+        }
+
+        private void saveFloating(FloatingKeyboardLayout root)
+        {
+            getSharedPreferences(LAYOUT_PREFS, MODE_PRIVATE).edit()
+                    .putBoolean("floating", root.isFloating())
+                    .putFloat("x", root.fractionX())
+                    .putFloat("y", root.fractionY())
+                    .apply();
+        }
+
         private View.OnTouchListener guarded(String where, View.OnTouchListener listener) {
             return (v, e) -> {
                 final boolean[] handled = {true};
@@ -327,6 +408,7 @@ implements IKeyboardService
             setupMainView(mainView);
             setupKeyboardView(mainView);
             setupExtendKey(mainView);
+            setupFloating(mainView);
             mInfoView.setup(mainView);
             viewsReady = true;
 

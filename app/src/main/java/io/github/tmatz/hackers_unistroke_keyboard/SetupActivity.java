@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.view.View;
 import android.view.inputmethod.InputMethodInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
@@ -31,6 +32,9 @@ public class SetupActivity extends Activity {
         content.setPadding(padding, padding, padding, padding);
         content.setBackgroundColor(Color.WHITE);
         ScrollView scroll = new ScrollView(this);
+        // E-ink: the scrollbar thumb is drawn grey; the screen still scrolls by touch.
+        scroll.setVerticalScrollBarEnabled(false);
+        scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
         scroll.setFillViewport(true);
         scroll.addView(content);
         setContentView(scroll);
@@ -55,8 +59,9 @@ public class SetupActivity extends Activity {
         test.setId(R.id.setup_test_input);
         test.setHint(R.string.setup_test_hint);
         test.setTextColor(Color.BLACK);
-        test.setHintTextColor(Color.DKGRAY);
-        test.setBackgroundColor(Color.WHITE);
+        test.setHintTextColor(Color.BLACK);
+        test.setBackgroundResource(R.drawable.panel);
+        test.setPadding(dp(12), dp(12), dp(12), dp(12));
         test.setTextSize(20);
         test.setMinLines(3);
         test.setInputType(android.text.InputType.TYPE_CLASS_TEXT
@@ -172,6 +177,12 @@ public class SetupActivity extends Activity {
         Button button = new Button(this);
         button.setText(resource);
         button.setTextColor(Color.BLACK);
+        // E-ink: outline only, no Material fill, ripple, tint or elevation shadow.
+        button.setBackgroundResource(R.drawable.button);
+        button.setBackgroundTintList(null);
+        button.setStateListAnimator(null);
+        button.setElevation(0);
+        button.setAllCaps(false);
         button.setMinHeight(dp(52));
         button.setOnClickListener(view -> action.run());
         parent.addView(button, new LinearLayout.LayoutParams(-1, -2));
