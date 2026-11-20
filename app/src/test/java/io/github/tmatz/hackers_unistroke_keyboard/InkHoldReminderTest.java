@@ -136,9 +136,65 @@ public class InkHoldReminderTest {
         assertTrue(decor.findViewById(R.id.reminder).getWidth() <= panel.getWidth());
 
         abc = harness.centre(decor.findViewById(R.id.button_reminder));
-        harness.stroke(decor, abc[0], abc[1], 0, 0, 1, 10);
+        harness.stroke(decor, abc[0], abc[1], 0, 0, 1, 10); // letters -> symbols
+        AlphabetReminderView shown = decor.findViewById(R.id.reminder);
+        assertEquals(AlphabetReminderView.SYMBOLS, shown.page());
+        harness.stroke(decor, abc[0], abc[1], 0, 0, 1, 10); // symbols -> hidden
         assertEquals(View.GONE, decor.findViewById(R.id.reminder).getVisibility());
         assertEquals("", CrashReports.last(ime));
+        ime.onDestroy();
+    }
+
+    @Test public void symbolsPageCyclesAndFollowsSpecialMode() {
+        ImeLifecycleTest.TestIme ime = harness.start();
+        View decor = ime.getWindow().getWindow().getDecorView();
+        AlphabetReminderView reminder = decor.findViewById(R.id.reminder);
+        android.widget.Button abc = decor.findViewById(R.id.button_reminder);
+        float[] b = harness.centre(abc);
+
+        harness.stroke(decor, b[0], b[1], 0, 0, 1, 10);
+        assertEquals(View.VISIBLE, reminder.getVisibility());
+        assertEquals(AlphabetReminderView.LETTERS, reminder.page());
+        assertEquals("ABC", abc.getText().toString());
+        harness.idle(100);
+        int height = reminder.getHeight();
+        View ink = decor.findViewById(R.id.gestures_overlay);
+        int[] inkAt = new int[2];
+        ink.getLocationInWindow(inkAt);
+
+        // A tap in the writing area enters special-character mode: symbols appear.
+        float[] c = harness.centre(ink);
+        harness.stroke(decor, c[0], c[1], 0, 0, 1, 10);
+        assertEquals(AlphabetReminderView.SYMBOLS, reminder.page());
+        assertEquals("36 special-character strokes", 36, reminder.glyphCount());
+        assertEquals("@", reminder.label(0));
+        assertEquals("#!?", abc.getText().toString());
+        harness.idle(100);
+        assertEquals("same height on both pages", height, reminder.getHeight());
+        int[] after = new int[2];
+        ink.getLocationInWindow(after);
+        assertArrayEquals("writing area does not move", inkAt, after);
+
+        // ABC cycles letters -> symbols -> hidden, and remembers the choice.
+        harness.stroke(decor, b[0], b[1], 0, 0, 1, 10);
+        assertEquals(AlphabetReminderView.SYMBOLS, reminder.page());
+        View recreated = ime.onCreateInputView();
+        AlphabetReminderView again = recreated.findViewById(R.id.reminder);
+        assertEquals(View.VISIBLE, again.getVisibility());
+        assertEquals(AlphabetReminderView.SYMBOLS, again.page());
+        assertEquals("", CrashReports.last(ime));
+        ime.onDestroy();
+    }
+
+    @Test public void v9ReminderSettingCarriesOver() {
+        org.robolectric.RuntimeEnvironment.getApplication()
+                .getSharedPreferences(GestureInputMethod.LAYOUT_PREFS, android.content.Context.MODE_PRIVATE)
+                .edit().putBoolean("reminder", true).commit();
+        ImeLifecycleTest.TestIme ime = harness.start();
+        View decor = ime.getWindow().getWindow().getDecorView();
+        AlphabetReminderView reminder = decor.findViewById(R.id.reminder);
+        assertEquals(View.VISIBLE, reminder.getVisibility());
+        assertEquals(AlphabetReminderView.LETTERS, reminder.page());
         ime.onDestroy();
     }
 }

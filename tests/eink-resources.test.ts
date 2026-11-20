@@ -99,6 +99,7 @@ describe("e-ink resources", () => {
     expect(ink).toContain("postDelayed(releaseHeld, INK_HOLD_MS)");
     const reminder = readFileSync(join(java, "AlphabetReminderView.java"), "utf8");
     expect(reminder).toContain("R.raw.gestures_alphabet");
+    expect(reminder).toContain("R.raw.gestures_special");
     expect(reminder).not.toMatch(/Style\.FILL\b/);
   });
 });

@@ -312,6 +312,36 @@ implements IKeyboardService
         private long strokeGeneration = -1;
         private long cursorGeneration = -1;
         private long viewGeneration;
+        private AlphabetReminderView mReminder;
+        private Button mReminderButton;
+        private android.content.SharedPreferences reminderPrefs;
+        private int reminderState = -1;
+
+        /** 0 = hidden, else AlphabetReminderView.LETTERS/SYMBOLS. v9 stored a boolean. */
+        private int reminderChoice()
+        {
+            if (reminderPrefs == null) return 0;
+            if (reminderPrefs.contains("reminder_page")) return reminderPrefs.getInt("reminder_page", 0);
+            return reminderPrefs.getBoolean("reminder", false) ? AlphabetReminderView.LETTERS : 0;
+        }
+
+        /** Symbols are shown automatically while special-character mode is on. */
+        private void refreshReminder()
+        {
+            if (mReminder == null || mReminderButton == null) return;
+            int chosen = reminderChoice();
+            boolean shown = chosen != 0;
+            int page = mViewModel.isSpecialOn() ? AlphabetReminderView.SYMBOLS : chosen;
+            int state = shown ? page : 0;
+            if (state == reminderState) return; // avoid needless e-ink refreshes
+            reminderState = state;
+            if (shown) mReminder.setPage(page);
+            mReminder.setVisibility(shown ? View.VISIBLE : View.GONE);
+            mReminderButton.setBackgroundResource(shown ? R.drawable.bar_active : R.drawable.key);
+            mReminderButton.setText(state == AlphabetReminderView.SYMBOLS
+                    ? R.string.reminder_button_symbols : R.string.reminder_button);
+        }
+
         private void setupFloating(View view)
         {
             final FloatingKeyboardLayout root = (FloatingKeyboardLayout) view;
@@ -336,17 +366,18 @@ implements IKeyboardService
                 activateInputView();
                 ImeDiagnostics.record(GestureInputMethod.this, "keyboard " + (root.isFloating() ? "floating" : "docked"));
             }));
-            final View reminder = view.findViewById(R.id.reminder);
-            final Button reminderButton = view.findViewById(R.id.button_reminder);
-            final Runnable showReminder = () -> {
-                boolean shown = prefs.getBoolean("reminder", false);
-                reminder.setVisibility(shown ? View.VISIBLE : View.GONE);
-                reminderButton.setBackgroundResource(shown ? R.drawable.bar_active : R.drawable.key);
-            };
-            showReminder.run();
-            reminderButton.setOnClickListener(v -> guard("reminder toggle", () -> {
-                prefs.edit().putBoolean("reminder", reminder.getVisibility() != View.VISIBLE).apply();
-                showReminder.run();
+            mReminder = view.findViewById(R.id.reminder);
+            reminderState = -1; // new view: apply state once
+            mReminderButton = view.findViewById(R.id.button_reminder);
+            reminderPrefs = prefs;
+            refreshReminder();
+            mReminderButton.setOnClickListener(v -> guard("reminder toggle", () -> {
+                // ABC cycles: hidden -> letters -> symbols -> hidden.
+                int chosen = reminderChoice();
+                int next = chosen == 0 ? AlphabetReminderView.LETTERS
+                        : chosen == AlphabetReminderView.LETTERS ? AlphabetReminderView.SYMBOLS : 0;
+                reminderPrefs.edit().putInt("reminder_page", next).apply();
+                refreshReminder();
             }));
             view.findViewById(R.id.button_hide).setOnClickListener(v -> guard("hide", () -> {
                 stopGestures();
@@ -663,6 +694,7 @@ implements IKeyboardService
         {
             // Editors may start before Android creates the input view.
             if (!viewsReady || mButtonShift == null) return;
+            refreshReminder();
             boolean compact = floatingRoot != null && floatingRoot.isFloating();
             int active = compact ? R.drawable.button_active_compact : R.drawable.button_active;
             int locked = compact ? R.drawable.button_locked_compact : R.drawable.button_locked;

@@ -30,7 +30,12 @@ public class AlphabetReminderView extends View {
         Glyph(String label, List<float[]> strokes) { this.label = label; this.strokes = strokes; }
     }
 
-    private final List<Glyph> glyphs = new ArrayList<>();
+    static final int LETTERS = 1;
+    static final int SYMBOLS = 2;
+    private final List<Glyph> letters = new ArrayList<>();
+    private final List<Glyph> symbols = new ArrayList<>();
+    private List<Glyph> glyphs = letters;
+    private int page = LETTERS;
     private final Paint ink = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path path = new Path();
@@ -55,14 +60,35 @@ public class AlphabetReminderView extends View {
     private void load() {
         if (loaded) return;
         loaded = true;
-        add(R.raw.gestures_alphabet, null);
-        add(R.raw.gestures_number, null);
-        add(R.raw.gestures_control, new String[][] {
+        add(letters, R.raw.gestures_alphabet, null);
+        add(letters, R.raw.gestures_number, null);
+        add(letters, R.raw.gestures_control, new String[][] {
                 {"space", "spc"}, {"del", "BS"}, {"shift_left", "shift"}, {"ctrl_left", "ctrl"},
                 {"dpad_left", "←"}, {"dpad_right", "→"}, {"dpad_up", "↑"}, {"dpad_down", "↓"}});
+        // Special-character mode (entered by tapping the writing area) recognises only these.
+        add(symbols, R.raw.gestures_special, new String[][] {
+                {"@", "@"}, {"#", "#"}, {"$", "$"}, {"%", "%"}, {"&", "&"}, {"star", "*"},
+                {"plus", "+"}, {"minus", "-"}, {"equals", "="}, {"_", "_"}, {"slash", "/"},
+                {"backslash", "\\"}, {"|", "|"}, {"~", "~"}, {"^", "^"}, {"grave", "`"},
+                {"'", "'"}, {"\"", "\""}, {"!", "!"}, {"?", "?"}, {":", ":"}, {"semicolon", ";"},
+                {"comma", ","}, {"(", "("}, {")", ")"}, {"left_bracket", "["}, {"right_bracket", "]"},
+                {"{", "{"}, {"}", "}"}, {"<", "<"}, {">", ">"}, {"tab", "tab"}, {"escape", "esc"},
+                {"del", "BS"}, {"move_home", "home"}, {"move_end", "end"}});
     }
 
-    private void add(int raw, String[][] labels) {
+    /** LETTERS (a–z, 0–9, controls) or SYMBOLS (special-character mode). */
+    void setPage(int page) {
+        load();
+        int next = page == SYMBOLS ? SYMBOLS : LETTERS;
+        if (next == this.page) return;
+        this.page = next;
+        glyphs = next == SYMBOLS ? symbols : letters;
+        invalidate(); // same size on both pages: no relayout
+    }
+
+    int page() { return page; }
+
+    private void add(List<Glyph> glyphs, int raw, String[][] labels) {
         GestureLibrary library = GestureLibraries.fromRawResource(getContext(), raw);
         if (!library.load()) return;
         List<String> names = new ArrayList<>(library.getGestureEntries());
@@ -142,15 +168,18 @@ public class AlphabetReminderView extends View {
 
     String label(int i) { load(); return glyphs.get(i).label; }
 
+    /** Both pages share one grid size, so switching never moves the writing areas. */
+    private int cellCount() { load(); return Math.max(letters.size(), symbols.size()); }
+
     private int columns(int width) {
         int min = Math.round(40 * density);
-        return Math.max(1, Math.min(glyphCount(), width / Math.max(1, min)));
+        return Math.max(1, Math.min(cellCount(), width / Math.max(1, min)));
     }
 
     @Override protected void onMeasure(int widthSpec, int heightSpec) {
         int width = MeasureSpec.getSize(widthSpec);
         int cols = columns(width - getPaddingLeft() - getPaddingRight());
-        int rows = (glyphCount() + cols - 1) / cols;
+        int rows = (cellCount() + cols - 1) / cols;
         float cell = (width - getPaddingLeft() - getPaddingRight()) / (float) cols;
         int height = Math.round(rows * cell * 1.05f) + getPaddingTop() + getPaddingBottom();
         setMeasuredDimension(width, resolveSize(height, heightSpec));
@@ -160,7 +189,7 @@ public class AlphabetReminderView extends View {
         load();
         int innerW = getWidth() - getPaddingLeft() - getPaddingRight();
         int cols = columns(innerW);
-        int rows = (glyphs.size() + cols - 1) / cols;
+        int rows = (cellCount() + cols - 1) / cols;
         float cw = innerW / (float) cols;
         float ch = (getHeight() - getPaddingTop() - getPaddingBottom()) / (float) Math.max(1, rows);
         text.setTextSize(Math.max(9 * density, Math.min(11 * density, ch * 0.24f)));

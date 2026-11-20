@@ -142,8 +142,16 @@ public class EinkRenderTest {
         Bitmap reminderDocked = render(panel);
         save(reminderDocked, "reminder-docked");
         assertMonochrome(reminderDocked, "reminder docked");
+        // Tap the writing area: special-character mode shows the symbols page.
+        float[] w = harness.centre(decor.findViewById(R.id.gestures_overlay));
+        harness.stroke(decor, w[0], w[1], 0, 0, 1, 10);
+        harness.idle(InkGestureView.INK_HOLD_MS + 100);
+        Bitmap reminderSymbols = render(panel);
+        save(reminderSymbols, "reminder-symbols");
+        assertMonochrome(reminderSymbols, "reminder symbols");
         abc = harness.centre(decor.findViewById(R.id.button_reminder));
-        harness.stroke(decor, abc[0], abc[1], 0, 0, 1, 10);
+        harness.stroke(decor, abc[0], abc[1], 0, 0, 1, 10); // letters -> symbols (chosen)
+        harness.stroke(decor, abc[0], abc[1], 0, 0, 1, 10); // symbols -> hidden
         harness.idle(100);
 
         // Floating: the window outside the panel draws nothing at all.

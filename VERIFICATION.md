@@ -1,4 +1,21 @@
-# Version 1.0-nomad.9 verification
+# Version 1.0-nomad.10 verification
+
+20 November 2026, following Rui's request to show symbols in the reminder.
+Local results only; no device acceptance.
+
+Command: `WORKSPACE_TMP_BASE=/tmp make clean && WORKSPACE_TMP_BASE=/tmp make check`
+(exit 0). Log: `/workspace/tmp/nomad-unistroke/logs/v10-check.log`.
+
+- 16 Bun tests and 48 Robolectric API 30 tests passed; lint 0 errors, 58 warnings.
+- `InkHoldReminderTest` (5 tests): ABC cycles letters → symbols → hidden; a tap
+  in the writing area switches the reminder to 36 symbol cells (first `@`, button
+  `#!?`) with unchanged strip height and writing-area position; the symbols choice
+  survives view recreation; a v9 boolean setting opens on letters.
+- `EinkRenderTest` renders the symbols page (`reminder-symbols.png`) and checks it
+  is monochrome. Independent review: all 36 labels present in order, unclipped,
+  clear of strokes; no broken strokes, fills or doubled lines; both pages align.
+
+# Version 1.0-nomad.9 verification (previous)
 
 20 November 2026, following Rui's request for a floating keyboard 80% of the size,
 an alphabet reminder button and better ink responsiveness. "80 percent smaller"
