@@ -1,4 +1,26 @@
-# Version 1.0-nomad.13 verification
+# Version 1.0-nomad.14 verification
+
+20 November 2026, after Rui's Nomad readout: pen moves live (max delay 10 ms,
+5 screen updates during a 0.19 s stroke) and "Supernote service
+service_myservice has unexpected interface" with an empty name. Local results
+only.
+
+Command: `WORKSPACE_TMP_BASE=/tmp make clean && WORKSPACE_TMP_BASE=/tmp make check`
+(exit 0). Log: `/workspace/tmp/nomad-unistroke/logs/v14-check.log`. 17 Bun tests,
+67 Robolectric API 30 tests (0 failures), lint 0 errors / 60 warnings.
+
+- `FirmwareInkTest.supernoteServiceWithoutAnInterfaceNameIsAccepted`: empty and
+  missing names and the documented name are accepted; another named interface is
+  refused.
+- `FirmwareInkTest.aSupernoteServiceThatRefusesOrIgnoresCallsCountsAsAFailure`:
+  a reply carrying SecurityException, or a call the service does not recognise,
+  marks the backend failed, returns pen ink to the keyboard and shows the reason;
+  empty or "no exception" replies do not.
+
+Not verified: that the Nomad's service accepts these calls from a keyboard window
+and draws ink in the writing area. Version 13's device questions all still apply.
+
+# Version 1.0-nomad.13 verification (previous)
 
 20 November 2026, after Rui approved firmware pen ink for both Supernote and
 Hanvon/Penstar and asked for a tidier Setup screen. Local results only; no

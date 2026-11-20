@@ -48,6 +48,15 @@ final class SupernoteFirmwareInk extends FirmwareInk {
         this.eink = eink;
     }
 
+    /**
+     * The Nomad's service reports no interface name (Rui's device, 20 November 2026), so a
+     * missing name is accepted, as inkread does; the service itself checks the token we
+     * send. A different, named interface is someone else's service and is refused.
+     */
+    static boolean acceptsDescriptor(String descriptor) {
+        return descriptor == null || descriptor.isEmpty() || TOKEN.equals(descriptor);
+    }
+
     static boolean isSupernote() {
         String id = (Build.MANUFACTURER + " " + Build.BRAND + " " + Build.MODEL).toLowerCase(Locale.ROOT);
         return id.contains("ratta") || id.contains("supernote");
@@ -62,10 +71,12 @@ final class SupernoteFirmwareInk extends FirmwareInk {
             IBinder binder = (IBinder) get.invoke(null, name);
             if (binder == null || !binder.isBinderAlive()) continue;
             String descriptor = binder.getInterfaceDescriptor();
-            if (!TOKEN.equals(descriptor)) {
-                probeNote = "Supernote service " + name + " has unexpected interface " + descriptor;
+            if (!acceptsDescriptor(descriptor)) {
+                probeNote = "Supernote service " + name + " has unexpected interface \"" + descriptor + "\"";
                 return null;
             }
+            probeNote = "Supernote service " + name + (TOKEN.equals(descriptor)
+                    ? " found" : " found (interface name not reported)");
             return new SupernoteFirmwareInk(binder, context.getSystemService("eink"));
         }
         probeNote = "Supernote pen service not found";
@@ -131,8 +142,19 @@ final class SupernoteFirmwareInk extends FirmwareInk {
             data.writeInterfaceToken(TOKEN);
             data.writeString(APP_NAME);
             for (int v : values) data.writeInt(v);
-            // The return value is not documented for this service; only exceptions count as failure.
-            binder.transact(code, data, reply, 0);
+            // false = the service did not recognise the call; a reply starting with an Android
+            // exception code = it refused it (for example a wrong interface token). Either way
+            // fall back to keyboard ink rather than leave the pen drawing nothing.
+            if (!binder.transact(code, data, reply, 0)) {
+                throw new IllegalStateException("Supernote service did not recognise call " + code);
+            }
+            if (reply.dataSize() >= 4) {
+                int status = reply.readInt();
+                if (status < 0 && status >= -12) {
+                    reply.setDataPosition(0);
+                    reply.readException();
+                }
+            }
         } finally {
             data.recycle();
             reply.recycle();

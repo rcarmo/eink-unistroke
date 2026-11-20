@@ -363,4 +363,47 @@ public class FirmwareInkTest {
         FirmwareInk.resetForTesting();
         assertNull(FirmwareInk.detect(RuntimeEnvironment.getApplication()));
     }
+
+    @Test public void supernoteServiceWithoutAnInterfaceNameIsAccepted() {
+        // Rui's Nomad: service_myservice exists but reports an empty interface name.
+        assertTrue(SupernoteFirmwareInk.acceptsDescriptor(""));
+        assertTrue(SupernoteFirmwareInk.acceptsDescriptor(null));
+        assertTrue(SupernoteFirmwareInk.acceptsDescriptor("android.demo.IMyService"));
+        assertFalse(SupernoteFirmwareInk.acceptsDescriptor("com.example.IOtherService"));
+    }
+
+    @Test public void aSupernoteServiceThatRefusesOrIgnoresCallsCountsAsAFailure() {
+        Binder refuses = new Binder() {
+            @Override protected boolean onTransact(int code, Parcel data, Parcel reply, int flags) {
+                reply.writeException(new SecurityException("wrong token"));
+                return true;
+            }
+        };
+        SupernoteFirmwareInk refused = new SupernoteFirmwareInk(refuses, null, Runnable::run);
+        refused.activate(new FirmwareInk.Area(new Rect(0, 1400, 1404, 1872), 1404, 1872, 0));
+        assertTrue(refused.failed());
+        assertFalse("keyboard draws pen ink again", refused.drawsStylus());
+        assertTrue(refused.status(), refused.status().contains("wrong token"));
+
+        Binder ignores = new Binder() {
+            @Override protected boolean onTransact(int code, Parcel data, Parcel reply, int flags) { return false; }
+        };
+        SupernoteFirmwareInk ignored = new SupernoteFirmwareInk(ignores, null, Runnable::run);
+        ignored.activate(new FirmwareInk.Area(new Rect(0, 1400, 1404, 1872), 1404, 1872, 0));
+        assertTrue(ignored.failed());
+        assertTrue(ignored.status(), ignored.status().contains("did not recognise call 0"));
+
+        // A plain reply (no status, or "no exception") is fine.
+        Binder quiet = new Binder() {
+            @Override protected boolean onTransact(int code, Parcel data, Parcel reply, int flags) {
+                if (code == 2) reply.writeNoException();
+                return true;
+            }
+        };
+        SupernoteFirmwareInk ok = new SupernoteFirmwareInk(quiet, null, Runnable::run);
+        ok.activate(new FirmwareInk.Area(new Rect(0, 1400, 1404, 1872), 1404, 1872, 0));
+        assertFalse(ok.status(), ok.failed());
+        assertTrue(ok.drawsStylus());
+        ok.release();
+    }
 }
