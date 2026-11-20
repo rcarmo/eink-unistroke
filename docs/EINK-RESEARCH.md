@@ -92,19 +92,40 @@ These are not covered by the sources, which are all full-screen apps:
   disabled rectangles take effect.
 - Whether setting the firmware pen changes the user's pen in Ratta's Notes app.
 
-### Proposed design (not implemented)
+### Implemented in version 13 (not device-tested)
 
-- Setup option "Supernote pen ink", off by default; shown only when the service is found.
-- On input view start: claim, set a fine black pen, disable ink everywhere except the writing
-  area. On pen-up: our recognition runs as now; wipe the firmware overlay after the hold
-  (or at once on the next pen-down). Our own view ink is not drawn in this mode.
-- On input view finish, hide, unbind, destroy, crash containment and when the floating panel
-  moves: disable ink everywhere and wipe the overlay. Never leave a claim active.
-- Never claim while the editor belongs to a Ratta app (`com.ratta.*`), so Notes' own pen and
-  strokes are untouched.
-- Implemented from the documented transaction contract only, with attribution; no code
-  copied from the AGPL projects.
-- Setup readout: service found / not found, claim sent, last release time. No positions.
+- Setup → Pen ink: "Fast pen ink", off by default, enabled only when a vendor backend is found.
+- Supernote backend (`SupernoteFirmwareInk`): only on a Ratta/Supernote device whose
+  service reports interface `android.demo.IMyService`. Claim (0), pen (2: fineliner, 400,
+  black), disabled areas (1) around the writing area; clear (6) 300 ms after pen-up;
+  release = clear, disable everywhere (19999 sentinel), `enableFullUiAuto(false)`.
+  Written from the documented contract only; no AGPL code copied.
+- Rectangles are sent as left, top, right, bottom, arranged so that a firmware reading the
+  last two fields as width/height still leaves exactly the writing area enabled (tested).
+- Released on finish, hide, unbind, destroy, configuration change, key-panel switch,
+  contained errors and the setting turning off. Never claimed for `com.ratta.*` or
+  `com.hanvon.*` editors.
+- Setup → Show diagnostics: backend name, claims/releases/clears, last event and error.
+  No stroke positions.
+
+## Hanvon and Penstar
+
+Penstar's eNote Pro is a rebadged Hanvon M10 (Android 14). Its firmware exposes a different
+native-ink interface: framework service `hvpen` (`HvPenDrawManager`), documented and
+physically tested in a full-screen app by https://github.com/jdkruzr/hanvon-ink-sdk
+(Apache-2.0, 0.2.1). The author reports mode 0 with continuous pen enablement as "visually
+flawless" on the M10; numeric latency is unmeasured and other models are unvalidated.
+*Third-party, on Hanvon M10.*
+
+Version 13's `HanvonFirmwareInk` ports the SDK's method signatures, session order
+(initService → pen settings → setOrientation/setDrawArea → setAreaActive/enablePen;
+close = disable, deactivate, endService) and screen-to-digitizer mapping, with the SDK's
+licence and notice in `third_party/hanvon-ink-sdk`. Unlike the SDK it does not require
+window focus, because an input-method window never has it; whether the firmware accepts
+that is unknown. `resetData()` is global, so it runs only while the keyboard owns its area.
+
+Other e-ink Android tablets (Boox, Bigme, Meebook, other RK3566 readers) have neither
+interface; the keyboard uses ordinary drawing there.
 
 ## Sources consulted
 

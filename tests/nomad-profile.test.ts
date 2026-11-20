@@ -22,7 +22,7 @@ test('setup provides diagnostics, editable test field and firmware error handlin
   }
   expect(source).toMatch(/onResume\(\)[\s\S]*?refreshStatus\(\);/);
   expect(source).not.toMatch(/Settings\.(Secure|System)\.put|WRITE_SECURE_SETTINGS/);
-  expect(read('app/build.gradle.kts')).toContain('versionCode = 12');
+  expect(read('app/build.gradle.kts')).toContain('versionCode = 13');
 });
 test('high contrast monochrome writing areas and enlarged targets', () => {
   const layout = read('app/src/main/res/layout/input_method.xml');
@@ -81,4 +81,22 @@ test('every input layout variant uses the monochrome InkGestureView', () => {
     expect((xml.match(/<io\.github\.tmatz\.hackers_unistroke_keyboard\.InkGestureView/g) || []).length).toBe(2);
     expect(xml).not.toContain('#000000"');
   }
+});
+
+test('vendor pen ink is opt-in, released on every exit and attributed', () => {
+  const base = 'app/src/main/java/io/github/tmatz/hackers_unistroke_keyboard/';
+  const ime = read(base + 'GestureInputMethod.java');
+  const setup = read(base + 'SetupActivity.java');
+  expect(ime).toContain('getBoolean(FirmwareInk.PREF, false)');
+  expect(setup).toContain('getBoolean(FirmwareInk.PREF, false)');
+  // cancelGestures runs on finish, hide, unbind, destroy, configuration and contained failures.
+  expect(ime).toMatch(/public void cancelGestures\(\) \{[\s\S]*?penInk\.release\(\)/);
+  const hanvon = read(base + 'HanvonFirmwareInk.java');
+  expect(hanvon).toContain('Licensed under the Apache License');
+  expect(read('third_party/hanvon-ink-sdk/LICENSE')).toContain('Apache License');
+  expect(read('third_party/hanvon-ink-sdk/NOTICE')).toContain('Hanvon Ink SDK');
+  const supernote = read(base + 'SupernoteFirmwareInk.java');
+  expect(supernote).toContain('if (!isSupernote()) return null;');
+  expect(supernote).toContain('TOKEN.equals(descriptor)');
+  expect(read('app/src/main/AndroidManifest.xml')).not.toContain('uses-permission');
 });

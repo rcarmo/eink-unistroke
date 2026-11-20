@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.View;
@@ -22,9 +23,16 @@ public class SetupActivity extends Activity {
     private TextView message;
     private TextView diagnostics;
     private TextView crash;
+    private LinearLayout crashSection;
+    private LinearLayout details;
+    private Button detailsToggle;
     private TextView inkStats;
     private Button inkMode;
 
+    /**
+     * One short column: status, then three steps (set up, try, pen ink). Errors appear
+     * only when there is one; everything for troubleshooting is folded under Diagnostics.
+     */
     @Override
     public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -43,20 +51,30 @@ public class SetupActivity extends Activity {
 
         TextView title = text(content, R.string.setup_title);
         title.setTextSize(25);
-        text(content, R.string.setup_instructions);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
         status = text(content, R.string.setup_checking);
+        status.setId(R.id.setup_status);
         status.setTextIsSelectable(true);
-        button(content, R.string.setup_enable, () -> openSettings(Settings.ACTION_INPUT_METHOD_SETTINGS));
-        button(content, R.string.setup_choose, this::showPicker);
-        button(content, R.string.setup_refresh, this::refreshStatus);
-        text(content, R.string.setup_crash_label);
-        crash = text(content, R.string.setup_crash_none);
-        crash.setTextSize(13);
-        crash.setTextIsSelectable(true);
-        button(content, R.string.setup_crash_copy, this::copyCrash);
-        button(content, R.string.setup_crash_clear, () -> { CrashReports.clear(this); refreshStatus(); });
-        message = text(content, R.string.setup_firmware_notice);
-        text(content, R.string.setup_test_label);
+        message = text(content, R.string.setup_checking);
+        message.setId(R.id.setup_message);
+        message.setVisibility(View.GONE);
+
+        // Shown only when the keyboard recorded an error.
+        crashSection = section(content);
+        crashSection.setId(R.id.setup_crash_section);
+        heading(crashSection, R.string.setup_crash_label);
+        crash = small(crashSection, R.string.setup_crash_none);
+        LinearLayout crashButtons = row(crashSection);
+        button(crashButtons, R.string.setup_crash_copy, this::copyCrash);
+        button(crashButtons, R.string.setup_crash_clear, () -> { CrashReports.clear(this); refreshStatus(); });
+
+        heading(content, R.string.setup_step_setup);
+        LinearLayout setupButtons = row(content);
+        button(setupButtons, R.string.setup_enable, () -> openSettings(Settings.ACTION_INPUT_METHOD_SETTINGS));
+        button(setupButtons, R.string.setup_choose, this::showPicker);
+        small(content, R.string.setup_instructions);
+
+        heading(content, R.string.setup_test_label);
         EditText test = new EditText(this);
         test.setId(R.id.setup_test_input);
         test.setHint(R.string.setup_test_hint);
@@ -70,26 +88,44 @@ public class SetupActivity extends Activity {
                 | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
                 | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         content.addView(test, new LinearLayout.LayoutParams(-1, -2));
-        text(content, R.string.setup_ink_label);
-        inkMode = button(content, R.string.setup_ink_standard, this::toggleInkMode);
+
+        heading(content, R.string.setup_ink_heading);
+        inkMode = button(content, R.string.setup_ink_unavailable, this::toggleInkMode);
         inkMode.setId(R.id.setup_ink_mode);
-        inkStats = text(content, R.string.setup_ink_none);
+        small(content, R.string.setup_ink_label);
+
+        detailsToggle = button(content, R.string.setup_details_show, this::toggleDetails);
+        detailsToggle.setId(R.id.setup_details_toggle);
+        ((LinearLayout.LayoutParams) detailsToggle.getLayoutParams()).topMargin = dp(16);
+        details = section(content);
+        details.setId(R.id.setup_details);
+        details.setVisibility(View.GONE);
+        heading(details, R.string.setup_ink_timing);
+        inkStats = small(details, R.string.setup_ink_none);
         inkStats.setId(R.id.setup_ink_stats);
-        inkStats.setTextSize(14);
-        inkStats.setTextIsSelectable(true);
-        text(content, R.string.setup_adb_label);
-        TextView adb = text(content, R.string.setup_checking);
+        heading(details, R.string.setup_diagnostics_label);
+        diagnostics = small(details, R.string.setup_checking);
+        heading(details, R.string.setup_adb_label);
+        TextView adb = small(details, R.string.setup_checking);
         adb.setText(getString(R.string.setup_adb_commands, imeComponent().flattenToString()));
-        adb.setTextIsSelectable(true);
-        adb.setTextSize(14);
-        button(content, R.string.setup_android_settings, () -> openSettings(Settings.ACTION_SETTINGS));
-        text(content, R.string.setup_diagnostics_label);
-        diagnostics = text(content, R.string.setup_checking);
-        diagnostics.setTextSize(14);
-        diagnostics.setTextIsSelectable(true);
+        LinearLayout detailButtons = row(details);
+        button(detailButtons, R.string.setup_refresh, this::refreshStatus);
+        button(detailButtons, R.string.setup_android_settings, () -> openSettings(Settings.ACTION_SETTINGS));
         // Leave the test field unfocused until tapped, so setup controls stay visible.
         content.setFocusableInTouchMode(true);
         content.requestFocus();
+    }
+
+    private void toggleDetails() {
+        boolean show = details.getVisibility() != View.VISIBLE;
+        details.setVisibility(show ? View.VISIBLE : View.GONE);
+        detailsToggle.setText(show ? R.string.setup_details_hide : R.string.setup_details_show);
+        if (show) refreshStatus();
+    }
+
+    private void showMessage(int resource) {
+        message.setText(resource);
+        message.setVisibility(View.VISIBLE);
     }
 
     @Override
@@ -111,18 +147,23 @@ public class SetupActivity extends Activity {
     }
 
     private void toggleInkMode() {
-        boolean direct = !layoutPrefs().getBoolean(GestureInputMethod.INK_DIRECT, false);
-        layoutPrefs().edit().putBoolean(GestureInputMethod.INK_DIRECT, direct).apply();
+        if (FirmwareInk.detect(this) == null) { refreshInk(); return; }
+        boolean on = !layoutPrefs().getBoolean(FirmwareInk.PREF, false);
+        layoutPrefs().edit().putBoolean(FirmwareInk.PREF, on).apply();
         refreshInk();
     }
 
     private void refreshInk() {
         if (inkMode == null || inkStats == null) return;
-        boolean direct = layoutPrefs().getBoolean(GestureInputMethod.INK_DIRECT, false);
-        inkMode.setText(direct ? R.string.setup_ink_direct : R.string.setup_ink_standard);
+        FirmwareInk firmware = FirmwareInk.detect(this);
+        boolean on = layoutPrefs().getBoolean(FirmwareInk.PREF, false);
+        inkMode.setEnabled(firmware != null);
+        if (firmware == null) inkMode.setText(R.string.setup_ink_unavailable);
+        else inkMode.setText(getString(on ? R.string.setup_ink_on : R.string.setup_ink_off, firmware.name()));
         InkGestureView.Stats stats = InkGestureView.lastStats();
-        if (stats == null) inkStats.setText(R.string.setup_ink_none);
-        else inkStats.setText(getString(R.string.setup_ink_last, stats.summary()));
+        String text = stats == null ? getString(R.string.setup_ink_none) : getString(R.string.setup_ink_last, stats.summary());
+        text += "\n" + (firmware != null ? firmware.status() : FirmwareInk.probeNote);
+        inkStats.setText(text);
     }
 
     private ComponentName imeComponent() {
@@ -139,7 +180,8 @@ public class SetupActivity extends Activity {
         if (diagnostics != null) diagnostics.setText(ImeDiagnostics.recent(this));
         if (crash != null) {
             String report = CrashReports.last(this);
-            if (report.isEmpty()) crash.setText(R.string.setup_crash_none); else crash.setText(report);
+            crash.setText(report.isEmpty() ? getString(R.string.setup_crash_none) : report);
+            crashSection.setVisibility(report.isEmpty() ? View.GONE : View.VISIBLE);
         }
         try {
             InputMethodManager manager = inputManager();
@@ -171,21 +213,21 @@ public class SetupActivity extends Activity {
         try {
             startActivity(new Intent(action));
         } catch (ActivityNotFoundException | SecurityException error) {
-            message.setText(R.string.setup_settings_unavailable);
+            showMessage(R.string.setup_settings_unavailable);
         }
     }
 
     private void showPicker() {
         InputMethodManager manager = inputManager();
         if (manager == null) {
-            message.setText(R.string.setup_no_manager);
+            showMessage(R.string.setup_no_manager);
             return;
         }
         try {
             manager.showInputMethodPicker();
-            message.setText(R.string.setup_picker_notice);
+            showMessage(R.string.setup_picker_notice);
         } catch (RuntimeException error) {
-            message.setText(R.string.setup_picker_unavailable);
+            showMessage(R.string.setup_picker_unavailable);
         }
     }
 
@@ -197,7 +239,7 @@ public class SetupActivity extends Activity {
         if (clipboard == null) return;
         clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Nomad Unistroke error",
                 report + "\nRecent lifecycle:\n" + diagnostics));
-        message.setText(R.string.setup_crash_copied);
+        showMessage(R.string.setup_crash_copied);
     }
 
     private TextView text(LinearLayout parent, int resource) {
@@ -208,6 +250,36 @@ public class SetupActivity extends Activity {
         view.setPadding(0, dp(8), 0, dp(8));
         parent.addView(view, new LinearLayout.LayoutParams(-1, -2));
         return view;
+    }
+
+    private TextView heading(LinearLayout parent, int resource) {
+        TextView view = text(parent, resource);
+        view.setTypeface(Typeface.DEFAULT_BOLD);
+        view.setPadding(0, dp(20), 0, dp(4));
+        return view;
+    }
+
+    private TextView small(LinearLayout parent, int resource) {
+        TextView view = text(parent, resource);
+        view.setTextSize(14);
+        view.setPadding(0, dp(4), 0, dp(4));
+        view.setTextIsSelectable(true);
+        return view;
+    }
+
+    private LinearLayout section(LinearLayout parent) {
+        LinearLayout section = new LinearLayout(this);
+        section.setOrientation(LinearLayout.VERTICAL);
+        parent.addView(section, new LinearLayout.LayoutParams(-1, -2));
+        return section;
+    }
+
+    /** Buttons side by side, equal width. */
+    private LinearLayout row(LinearLayout parent) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        parent.addView(row, new LinearLayout.LayoutParams(-1, -2));
+        return row;
     }
 
     private Button button(LinearLayout parent, int resource, Runnable action) {
@@ -222,8 +294,11 @@ public class SetupActivity extends Activity {
         button.setAllCaps(false);
         button.setMinHeight(dp(52));
         button.setOnClickListener(view -> action.run());
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+        boolean inRow = parent.getOrientation() == LinearLayout.HORIZONTAL;
+        LinearLayout.LayoutParams params = inRow
+                ? new LinearLayout.LayoutParams(0, -2, 1f) : new LinearLayout.LayoutParams(-1, -2);
         params.topMargin = dp(8); // clear gap so neighbouring outlines do not read as a double line
+        if (inRow && parent.getChildCount() > 0) params.leftMargin = dp(8);
         parent.addView(button, params);
         return button;
     }

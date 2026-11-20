@@ -48,12 +48,11 @@ implements IKeyboardService
         getSharedPreferences(LAYOUT_PREFS, MODE_PRIVATE).registerOnSharedPreferenceChangeListener(inkModeListener);
     }
 
-    static final String INK_DIRECT = "ink_direct";
 
     /** Strong reference: SharedPreferences keeps listeners weakly. */
     private final android.content.SharedPreferences.OnSharedPreferenceChangeListener inkModeListener =
         (prefs, key) -> {
-            if (INK_DIRECT.equals(key)) guard("ink mode", () -> mViewController.applyInkMode());
+            if (FirmwareInk.PREF.equals(key)) guard("ink mode", () -> mViewController.applyInkMode());
         };
 
     @Override
@@ -247,6 +246,15 @@ implements IKeyboardService
     }
     private boolean accepts(long token) {
         return inputViewActive && session.accepts(token) && session.owns(getCurrentInputConnection());
+    }
+    /**
+     * Never claim firmware ink over the vendors' own note apps, which use the same
+     * firmware ink for their pages. (Package prefixes; Hanvon's is unverified.)
+     */
+    boolean editorAllowsFirmwareInk() {
+        EditorInfo info = getCurrentInputEditorInfo();
+        String pkg = info != null ? info.packageName : null;
+        return pkg == null || !(pkg.startsWith("com.ratta.") || pkg.startsWith("com.hanvon."));
     }
     /**
      * KBD: the system keyboard picker. The keyboard stays active, because dismissing
@@ -500,17 +508,57 @@ implements IKeyboardService
             };
         }
 
-        /** Standard or direct-surface ink, from the setup screen's choice. */
+        /** Vendor pen ink, if chosen on the setup screen and present on this tablet. */
+        private FirmwareInk penInk;
+        private boolean inkActive;
+        private View gestureAreaView;
+
         void applyInkMode() {
-            boolean direct = getSharedPreferences(LAYOUT_PREFS, MODE_PRIVATE).getBoolean(INK_DIRECT, false);
-            for (InkGestureView ink : inkViews) ink.setDirectInk(direct);
+            boolean wanted = getSharedPreferences(LAYOUT_PREFS, MODE_PRIVATE).getBoolean(FirmwareInk.PREF, false);
+            FirmwareInk next = wanted ? FirmwareInk.detect(GestureInputMethod.this) : null;
+            if (penInk != null && penInk != next) penInk.release();
+            penInk = next;
+            for (InkGestureView ink : inkViews) ink.setFirmwareInk(next);
+            syncFirmwareInk();
         }
 
         void setInkActive(boolean active) {
+            inkActive = active;
             for (InkGestureView ink : inkViews) ink.setInputActive(active);
+            syncFirmwareInk();
+        }
+
+        /**
+         * Claim firmware ink for exactly the visible writing area, or release it.
+         * Called on every activation, deactivation, layout pass and panel switch;
+         * repeated calls with the same area do nothing.
+         */
+        void syncFirmwareInk() {
+            if (penInk == null) return;
+            FirmwareInk.Area area = inkActive && viewsReady && editorAllowsFirmwareInk() ? writingArea() : null;
+            if (area == null) penInk.release();
+            else penInk.activate(area);
+        }
+
+        private FirmwareInk.Area writingArea() {
+            View area = gestureAreaView;
+            if (area == null || !area.isShown() || !area.isAttachedToWindow()
+                    || area.getWidth() <= 0 || area.getHeight() <= 0) return null;
+            android.view.Display display = area.getDisplay();
+            if (display == null) return null;
+            android.graphics.Point size = new android.graphics.Point();
+            display.getRealSize(size);
+            int[] at = new int[2];
+            area.getLocationOnScreen(at);
+            android.graphics.Rect rect = new android.graphics.Rect(at[0], at[1], at[0] + area.getWidth(), at[1] + area.getHeight());
+            if (!rect.intersect(0, 0, size.x, size.y)) return null;
+            return new FirmwareInk.Area(rect, size.x, size.y, display.getRotation());
         }
 
         public void cancelGestures() {
+            // Release firmware ink first: nothing below may leave the pen claimed.
+            inkActive = false;
+            if (penInk != null) penInk.release();
             for (OnTouchKeyListener listener : keyListeners) listener.cancel();
             if (cursorListener != null) cursorListener.cancel();
             if (extendListener != null) extendListener.cancel();
@@ -532,6 +580,9 @@ implements IKeyboardService
             viewGeneration++;
             final View mainView = getLayoutInflater().inflate(R.layout.input_method, null);
             if (Build.VERSION.SDK_INT >= 29) mainView.setForceDarkAllowed(false);
+            // Moving, docking or resizing the panel moves the firmware ink area with it.
+            mainView.getViewTreeObserver().addOnGlobalLayoutListener(
+                    () -> guard("ink area", this::syncFirmwareInk));
             mainView.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob) -> guard("layout", () -> {
                 if (r-l != or-ol || b-t != ob-ot) ImeDiagnostics.record(GestureInputMethod.this,
                         "input layout; width=" + (r-l) + "; height=" + (b-t));
@@ -587,6 +638,7 @@ implements IKeyboardService
         {
             final InkGestureView overlay = view.findViewById(R.id.gestures_overlay);
             final InkGestureView overlayNum = view.findViewById(R.id.gestures_overlay_num);
+            gestureAreaView = view.findViewById(R.id.gesture_area);
             inkViews.add(overlay);
             inkViews.add(overlayNum);
             applyInkMode();
@@ -648,8 +700,8 @@ implements IKeyboardService
                         if (!accepts(extendGeneration[0])) return true;
                         cancelGestures();
                         session.cancelInteraction();
+                        toggleKeyboadOn(); // before re-activation: no pen ink over the key panel
                         setInkActive(inputViewActive);
-                        toggleKeyboadOn();
                         return true;
                     }
 
@@ -671,6 +723,7 @@ implements IKeyboardService
                             keyboardArea.setVisibility(View.VISIBLE);
                             gestureArea.setVisibility(View.INVISIBLE);
                         }
+                        syncFirmwareInk(); // no pen ink over the key panel
                     }
                 };
             extendKey.setOnTouchListener(guarded("panel key", (v,e) -> {

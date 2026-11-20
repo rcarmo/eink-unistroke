@@ -1,4 +1,39 @@
-# Version 1.0-nomad.12 verification
+# Version 1.0-nomad.13 verification
+
+20 November 2026, after Rui approved firmware pen ink for both Supernote and
+Hanvon/Penstar and asked for a tidier Setup screen. Local results only; no
+Supernote or Hanvon device was attached.
+
+Command: `WORKSPACE_TMP_BASE=/tmp make clean && WORKSPACE_TMP_BASE=/tmp make check`
+(exit 0). Log: `/workspace/tmp/nomad-unistroke/logs/v13-check.log`. 17 Bun tests,
+65 Robolectric API 30 tests (0 failures), lint 0 errors / 60 warnings.
+
+- `FirmwareInkTest` (10 tests, fake vendor services): the pen is claimed for the
+  visible writing area only and cleared after the 300 ms hold; finish, hide,
+  unbind, destroy, configuration change, key panel and setting-off all release it
+  and flush a pending clear; moving the floating panel moves the area; editors in
+  `com.ratta.*` and `com.hanvon.*` are never claimed; a vendor exception falls back
+  to keyboard-drawn ink for the rest of the process; Supernote parcels follow the
+  documented transaction layout and the disabled areas leave exactly the writing
+  area enabled whether the firmware reads right/bottom or width/height; Hanvon
+  coordinates match the SDK mapping and its session opens, configures, clears and
+  closes in the SDK order; on ordinary Android no backend is found and the Setup
+  control is disabled.
+- `SetupScreenTest`: error section, message line and diagnostics hidden by
+  default; status is one line; Show/Hide diagnostics toggles; an error report
+  appears near the top and disappears when cleared; folded and expanded renders
+  are pure black and white. An independent visual review of both renders found no
+  clipping, truncation, overlap or double outlines.
+- APK `nomad-unistroke-1.0-nomad.13.apk`: versionCode 13, same signing
+  certificate as versions 1–12, permissions identical to version 12.
+
+Not verified: everything that depends on the vendor firmware. In particular
+whether either firmware accepts an ink claim from an input-method window,
+Supernote rectangle units, that firmware ink stays inside the writing area and is
+released when another app takes over, behaviour after rotation and sleep, and
+latency. Backend detection has only been tested against fakes.
+
+# Version 1.0-nomad.12 verification (previous)
 
 20 November 2026, after Rui's Nomad report that direct-surface ink made the
 floating keyboard fill the screen, his request for a keyboard-switch button, and

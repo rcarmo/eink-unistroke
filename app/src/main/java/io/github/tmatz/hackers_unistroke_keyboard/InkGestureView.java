@@ -3,17 +3,11 @@ package io.github.tmatz.hackers_unistroke_keyboard;
 import android.content.Context;
 import android.gesture.GestureOverlayView;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
-import android.graphics.PixelFormat;
-import android.graphics.PorterDuff;
 import android.os.SystemClock;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
-import android.view.SurfaceHolder;
-import android.view.SurfaceView;
-import android.view.ViewGroup;
 import java.util.Locale;
 
 /**
@@ -24,11 +18,9 @@ import java.util.Locale;
  * stroke (including the final pen-up segment the framework omits) for INK_HOLD_MS,
  * then clear it in one refresh. The next pen-down clears it immediately.
  *
- * Two ways to put ink on screen while the pen moves:
- * - standard: the view redraws through the normal UI frame (default);
- * - direct: a transparent on-top SurfaceView that is drawn and posted straight from
- *   each pen event, bypassing the view-tree frame. Used only once its surface exists;
- *   until then (or if it is destroyed) standard drawing continues.
+ * Where a vendor pen-ink backend is active (FirmwareInk), the tablet firmware draws
+ * pen strokes itself, so this view does not draw them: it only tells the backend when
+ * each stroke starts and ends. Finger strokes are always drawn here.
  *
  * Timing-only stroke statistics (no coordinates, no shapes) are kept in memory for
  * the setup screen, to tell held-back pen input from a held-back display.
@@ -43,14 +35,15 @@ public class InkGestureView extends GestureOverlayView {
         long maxDelayMs;
         int lateMoves;
         int screenUpdates;
-        boolean direct;
+        boolean firmware;
         boolean stylus;
 
         String summary() {
-            String renderer = direct ? "direct surface" : "standard";
+            String renderer = firmware ? "firmware" : "keyboard";
             String verdict;
             if (moves == 0) verdict = "no pen movement reported";
             else if (lateMoves * 2 > moves) verdict = "pen moves arrived late, in a burst: the firmware is holding pen input";
+            else if (firmware) verdict = "pen moves arrived live; the firmware drew the ink";
             else if (screenUpdates == 0) verdict = "pen moves arrived live but no screen update was drawn";
             else verdict = "pen moves arrived live and the keyboard drew while the pen was down";
             return String.format(Locale.ROOT,
@@ -71,7 +64,7 @@ public class InkGestureView extends GestureOverlayView {
     private final Paint heldPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private Path held;
     private final Runnable releaseHeld = () -> {
-        if (held != null) { held = null; invalidate(); renderDirect(null); }
+        if (held != null) { held = null; invalidate(); }
     };
     private boolean inputActive;
     private boolean suppressHold;
@@ -80,9 +73,9 @@ public class InkGestureView extends GestureOverlayView {
     private int tool;
     private Stats stroke;
 
-    private boolean directWanted;
-    private SurfaceView direct;
-    private boolean directReady;
+    /** Set while a vendor backend may draw pen ink; null otherwise. */
+    private FirmwareInk firmware;
+    private boolean firmwareStroke;
 
     public InkGestureView(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -92,97 +85,13 @@ public class InkGestureView extends GestureOverlayView {
     }
 
     boolean hasHeldInk() { return held != null; }
-    boolean isDirectRequested() { return directWanted; }
-    boolean isDirectDrawing() { return directWanted && directReady; }
-
-    /** Switch between standard and direct-surface ink. Safe to call repeatedly. */
-    void setDirectInk(boolean wanted) {
-        if (wanted == directWanted) return;
-        directWanted = wanted;
-        if (wanted) {
-            direct = new InkSurface(getContext());
-            direct.setZOrderOnTop(true);
-            direct.getHolder().setFormat(PixelFormat.TRANSLUCENT);
-            direct.getHolder().addCallback(new SurfaceHolder.Callback() {
-                @Override public void surfaceCreated(SurfaceHolder holder) {
-                    directReady = true;
-                    setGestureVisible(false);
-                    renderDirect(held);
-                }
-                @Override public void surfaceChanged(SurfaceHolder holder, int format, int w, int h) {
-                    renderDirect(held);
-                }
-                @Override public void surfaceDestroyed(SurfaceHolder holder) {
-                    directReady = false;
-                    setGestureVisible(true);
-                }
-            });
-            direct.setFocusable(false);
-            direct.setClickable(false);
-            addView(direct, new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        } else {
-            directReady = false;
-            setGestureVisible(true);
-            if (direct != null) removeView(direct);
-            direct = null;
-        }
-        invalidate();
-    }
-
-    /**
-     * The direct-ink layer must never size the keyboard. A plain SurfaceView reports
-     * all the space it is offered (v11: the keyboard filled the screen on the Nomad),
-     * so it measures as nothing and is laid out to exactly cover this view.
-     */
-    static final class InkSurface extends SurfaceView {
-        InkSurface(Context context) { super(context); }
-        @Override protected void onMeasure(int widthSpec, int heightSpec) {
-            setMeasuredDimension(exact(widthSpec), exact(heightSpec));
-        }
-        private static int exact(int spec) {
-            return MeasureSpec.getMode(spec) == MeasureSpec.EXACTLY ? MeasureSpec.getSize(spec) : 0;
-        }
-    }
-
-    @Override protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
-        super.onLayout(changed, left, top, right, bottom);
-        if (direct != null) {
-            int w = right - left, h = bottom - top;
-            direct.measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY),
-                    MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY));
-            direct.layout(0, 0, w, h);
-        }
-    }
-
-    /** Draw the given path (or nothing) into the direct surface and post it now. */
-    private void renderDirect(Path path) {
-        if (!isDirectDrawing() || direct == null) return;
-        SurfaceHolder holder = direct.getHolder();
-        Canvas canvas = null;
-        try {
-            canvas = holder.lockCanvas();
-            if (canvas == null) return;
-            canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
-            if (path != null) {
-                heldPaint.setColor(getGestureColor());
-                heldPaint.setStrokeWidth(getGestureStrokeWidth());
-                canvas.drawPath(path, heldPaint);
-            }
-        } catch (RuntimeException ignored) {
-            // Surface went away mid-frame; standard drawing resumes via surfaceDestroyed.
-        } finally {
-            if (canvas != null) {
-                try { holder.unlockCanvasAndPost(canvas); } catch (RuntimeException ignored) { }
-            }
-        }
-        if (tracking && stroke != null) stroke.screenUpdates++;
-    }
+    void setFirmwareInk(FirmwareInk ink) { firmware = ink; }
+    boolean isFirmwareStroke() { return firmwareStroke; }
 
     /** Cursor mode took over this touch: clear ink and do not hold its trail. */
     void clearForCursor() {
         clear(false);
         dropHeld();
-        renderDirect(null);
         suppressHold = true;
     }
     private void dropHeld() {
@@ -191,8 +100,8 @@ public class InkGestureView extends GestureOverlayView {
     }
     @Override public void draw(Canvas canvas) {
         super.draw(canvas);
-        if (tracking && stroke != null && !isDirectDrawing()) stroke.screenUpdates++;
-        if (held != null && !isDirectDrawing()) {
+        if (tracking && stroke != null && !firmwareStroke) stroke.screenUpdates++;
+        if (held != null) {
             heldPaint.setColor(getGestureColor());
             heldPaint.setStrokeWidth(getGestureStrokeWidth());
             canvas.drawPath(held, heldPaint);
@@ -220,7 +129,14 @@ public class InkGestureView extends GestureOverlayView {
         cancelClearAnimation();
         clear(false);
         dropHeld();
-        renderDirect(null);
+        endFirmwareStroke(0);
+    }
+    /** Hand a finished or abandoned firmware stroke back for clearing; restore our own ink. */
+    private void endFirmwareStroke(long holdMs) {
+        if (!firmwareStroke) return;
+        firmwareStroke = false;
+        setGestureVisible(true);
+        if (firmware != null) firmware.strokeEnded(holdMs);
     }
     @Override public boolean dispatchTouchEvent(MotionEvent event) {
         try {
@@ -245,8 +161,13 @@ public class InkGestureView extends GestureOverlayView {
             tracking = true;
             suppressHold = false;
             stroke = new Stats();
-            stroke.direct = isDirectDrawing();
             stroke.stylus = tool == MotionEvent.TOOL_TYPE_STYLUS;
+            firmwareStroke = stroke.stylus && firmware != null && firmware.drawsStylus();
+            stroke.firmware = firmwareStroke;
+            if (firmwareStroke) {
+                setGestureVisible(false);
+                firmware.strokeStarted();
+            }
             // Deliver every pen move as it happens instead of once per UI frame.
             requestUnbufferedDispatch(event);
         } else if (!tracking) return true;
@@ -272,10 +193,10 @@ public class InkGestureView extends GestureOverlayView {
             finished.lineTo(event.getX(), event.getY());
         }
         boolean handled = super.dispatchTouchEvent(event);
-        if (action == MotionEvent.ACTION_MOVE && tracking && !suppressHold) {
-            renderDirect(getGesturePath());
-        }
         if (action == MotionEvent.ACTION_UP) {
+            boolean firmwareDrew = firmwareStroke;
+            endFirmwareStroke(INK_HOLD_MS);
+            if (firmwareDrew) finished = null; // the firmware's ink is cleared after the same hold
             Stats done = stroke;
             tracking = false;
             pointerId = -1;
@@ -285,7 +206,6 @@ public class InkGestureView extends GestureOverlayView {
                 removeCallbacks(releaseHeld);
                 postDelayed(releaseHeld, INK_HOLD_MS);
                 invalidate();
-                renderDirect(held);
             }
             if (done != null) {
                 done.durationMs = event.getEventTime() - event.getDownTime();

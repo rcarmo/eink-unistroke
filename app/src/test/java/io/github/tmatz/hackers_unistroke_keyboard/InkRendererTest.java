@@ -3,10 +3,7 @@ package io.github.tmatz.hackers_unistroke_keyboard;
 import android.content.Context;
 import android.os.SystemClock;
 import android.view.MotionEvent;
-import android.view.SurfaceHolder;
-import android.view.SurfaceView;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.TextView;
 import org.junit.After;
@@ -18,17 +15,15 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.annotation.LooperMode;
-import org.robolectric.shadows.ShadowSurfaceView;
 import static org.junit.Assert.*;
-import static org.robolectric.Shadows.shadowOf;
 
-/** Pen-ink timing diagnostics and the optional direct-surface renderer. */
+/** Pen-ink timing diagnostics. */
 @RunWith(RobolectricTestRunner.class) @Config(sdk = 30, qualifiers = "sw702dp-w702dp-h936dp-port-xhdpi")
 @LooperMode(LooperMode.Mode.PAUSED) @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class InkRendererTest {
     private final WindowTouchTest harness = new WindowTouchTest();
 
-    @After public void reset() { InkGestureView.setStatsListener(null); }
+    @After public void reset() { InkGestureView.setStatsListener(null); FirmwareInk.resetForTesting(); }
 
     private android.content.SharedPreferences prefs() {
         return RuntimeEnvironment.getApplication()
@@ -51,13 +46,6 @@ public class InkRendererTest {
         harness.touch(decor, MotionEvent.ACTION_UP, x0 + 120, y, down, SystemClock.uptimeMillis());
     }
 
-    private SurfaceView surfaceOf(InkGestureView ink) {
-        for (int i = 0; i < ink.getChildCount(); i++) {
-            if (ink.getChildAt(i) instanceof SurfaceView) return (SurfaceView) ink.getChildAt(i);
-        }
-        return null;
-    }
-
     @Test public void liveStrokeTimingIsReportedWithoutPositions() {
         ImeLifecycleTest.TestIme ime = harness.start();
         View decor = ime.getWindow().getWindow().getDecorView();
@@ -74,7 +62,7 @@ public class InkRendererTest {
         assertEquals(0, stats.lateMoves);
         assertTrue(stats.maxDelayMs < 150);
         assertTrue(stats.durationMs >= 20 * 16);
-        assertFalse(stats.direct);
+        assertFalse(stats.firmware);
         assertTrue("frames drawn while the pen was down: " + stats.screenUpdates, stats.screenUpdates >= 4);
         String summary = stats.summary();
         assertTrue(summary, summary.contains("arrived live and the keyboard drew"));
@@ -94,104 +82,10 @@ public class InkRendererTest {
         ime.onDestroy();
     }
 
-    @Test public void directSurfaceSwitchesLiveAndFallsBackUntilTheSurfaceExists() {
-        prefs().edit().putBoolean(GestureInputMethod.INK_DIRECT, false).commit();
-        ImeLifecycleTest.TestIme ime = harness.start();
-        View decor = ime.getWindow().getWindow().getDecorView();
-        InkGestureView ink = decor.findViewById(R.id.gestures_overlay);
-        InkGestureView num = decor.findViewById(R.id.gestures_overlay_num);
-        assertNull(surfaceOf(ink));
-
-        // The setup screen's choice applies to the running keyboard at once.
-        prefs().edit().putBoolean(GestureInputMethod.INK_DIRECT, true).commit();
-        harness.idle(50);
-        assertTrue(ink.isDirectRequested() && num.isDirectRequested());
-        SurfaceView surface = surfaceOf(ink);
-        assertNotNull(surface);
-        assertFalse(surface.isClickable());
-        assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, surface.getLayoutParams().width);
-
-        // No surface yet: standard drawing continues and strokes still work.
-        assertFalse(ink.isDirectDrawing());
-        assertTrue(ink.isGestureVisible());
-        float[] c = harness.centre(ink);
-        int before = harness.writes;
-        stroke(decor, c[0] - 60, c[1], 0);
-        assertTrue(harness.writes > before);
-        assertTrue(ink.hasHeldInk());
-
-        // Surface created: the view stops drawing ink itself and the surface takes over.
-        ShadowSurfaceView.FakeSurfaceHolder holder = shadowOf(surface).getFakeSurfaceHolder();
-        for (SurfaceHolder.Callback callback : holder.getCallbacks()) callback.surfaceCreated(holder);
-        assertTrue(ink.isDirectDrawing());
-        assertFalse(ink.isGestureVisible());
-        before = harness.writes;
-        stroke(decor, c[0] - 60, c[1], 0);
-        assertTrue("recognition unchanged with direct drawing", harness.writes > before);
-        assertTrue(InkGestureView.lastStats().direct);
-        assertTrue(ink.hasHeldInk());
-
-        // Surface destroyed: back to standard drawing.
-        for (SurfaceHolder.Callback callback : holder.getCallbacks()) callback.surfaceDestroyed(holder);
-        assertFalse(ink.isDirectDrawing());
-        assertTrue(ink.isGestureVisible());
-
-        prefs().edit().putBoolean(GestureInputMethod.INK_DIRECT, false).commit();
-        harness.idle(50);
-        assertNull(surfaceOf(ink));
-        assertFalse(ink.isDirectRequested());
-        assertEquals("", CrashReports.last(ime));
-        ime.onDestroy();
-    }
-
-    private int[] panelSize(View decor) {
-        View panel = decor.findViewById(R.id.keyboard_panel);
-        return new int[] {panel.getWidth(), panel.getHeight()};
-    }
-
-    /** Rui, v11 on the Nomad: direct mode made the floating keyboard fill the screen. */
-    @Test public void directSurfaceNeverChangesKeyboardSize() {
-        prefs().edit().putBoolean(GestureInputMethod.INK_DIRECT, false).commit();
-        ImeLifecycleTest.TestIme ime = harness.start();
-        View decor = ime.getWindow().getWindow().getDecorView();
-        for (boolean floating : new boolean[] {false, true}) {
-            FloatingKeyboardLayout root = decor.findViewById(R.id.keyboard_root);
-            if (root.isFloating() != floating) {
-                float[] f = harness.centre(decor.findViewById(R.id.button_float));
-                harness.stroke(decor, f[0], f[1], 0, 0, 1, 10);
-                harness.idle(100);
-            }
-            assertEquals(floating, ((FloatingKeyboardLayout) decor.findViewById(R.id.keyboard_root)).isFloating());
-            prefs().edit().putBoolean(GestureInputMethod.INK_DIRECT, false).commit();
-            harness.idle(100);
-            int[] standard = panelSize(decor);
-            prefs().edit().putBoolean(GestureInputMethod.INK_DIRECT, true).commit();
-            harness.idle(100);
-            int[] direct = panelSize(decor);
-            String mode = floating ? "floating" : "docked";
-            assertEquals(mode + " width", standard[0], direct[0]);
-            assertEquals(mode + " height", standard[1], direct[1]);
-            for (int id : new int[] {R.id.gestures_overlay, R.id.gestures_overlay_num}) {
-                InkGestureView ink = decor.findViewById(id);
-                SurfaceView surface = surfaceOf(ink);
-                assertNotNull(surface);
-                if (ink.getVisibility() != View.VISIBLE) continue;
-                assertEquals(mode + " surface covers the writing area", ink.getWidth(), surface.getWidth());
-                assertEquals(ink.getHeight(), surface.getHeight());
-            }
-            // Recreated input view (rotation): still the same size with direct ink on.
-            View recreated = ime.onCreateInputView();
-            ime.setInputView(recreated);
-            ime.onStartInputView(ime.editor, false);
-            harness.idle(100);
-            assertArrayEquals(mode + " after recreation", standard, panelSize(decor));
-        }
-        prefs().edit().putBoolean(GestureInputMethod.INK_DIRECT, false).commit();
-        ime.onDestroy();
-    }
-
-    @Test public void setupTogglesInkModeAndShowsLastStroke() {
-        prefs().edit().putBoolean(GestureInputMethod.INK_DIRECT, false).commit();
+    /** Without a vendor pen interface the setup button is disabled and says why. */
+    @Test public void setupShowsLastStrokeAndNoFastInkWithoutAVendorInterface() {
+        FirmwareInk.setForTesting(null);
+        prefs().edit().putBoolean(FirmwareInk.PREF, false).commit();
         ImeLifecycleTest.TestIme ime = harness.start();
         View decor = ime.getWindow().getWindow().getDecorView();
         float[] c = harness.centre(decor.findViewById(R.id.gestures_overlay));
@@ -201,12 +95,11 @@ public class InkRendererTest {
         SetupActivity setup = Robolectric.buildActivity(SetupActivity.class).setup().get();
         Button mode = setup.findViewById(R.id.setup_ink_mode);
         TextView stats = setup.findViewById(R.id.setup_ink_stats);
-        assertTrue(mode.getText().toString().startsWith("Ink drawing: standard"));
+        assertEquals("Fast pen ink: not available on this tablet", mode.getText().toString());
+        assertFalse(mode.isEnabled());
         assertTrue(stats.getText().toString(), stats.getText().toString().startsWith("Last stroke: "));
+        assertTrue(stats.getText().toString(), stats.getText().toString().contains(FirmwareInk.probeNote));
         mode.performClick();
-        assertTrue(prefs().getBoolean(GestureInputMethod.INK_DIRECT, false));
-        assertTrue(mode.getText().toString().startsWith("Ink drawing: direct surface"));
-        mode.performClick();
-        assertFalse(prefs().getBoolean(GestureInputMethod.INK_DIRECT, false));
+        assertFalse(prefs().getBoolean(FirmwareInk.PREF, false));
     }
 }

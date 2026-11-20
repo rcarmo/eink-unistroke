@@ -1,6 +1,41 @@
-# Nomad Unistroke 1.0-nomad.12
+# Nomad Unistroke 1.0-nomad.13
 
 Experimental Supernote Nomad adaptation of [Unistroke Keyboard](https://github.com/tmatz/android-unistroke-keyboard), licensed GPL-3.0. This uses upstream unistroke templates; it is not Palm's proprietary Graffiti implementation.
+
+## Version 13: fast pen ink on Supernote and Hanvon/Penstar, tidier setup
+
+On these tablets an ordinary app's drawing reaches the e-ink panel only when the
+firmware refreshes, which is why ink appeared after the pen lifted. The firmware
+itself can draw the stroke under the pen. See docs/EINK-RESEARCH.md for sources.
+
+- **Fast pen ink (Setup → Pen ink; experimental, off by default).** Shown only when
+  the tablet has a known vendor pen interface:
+  - Supernote (Nomad, Manta): the firmware HandWrite service. Used only on a
+    Ratta/Supernote device whose service reports the expected interface.
+  - Hanvon, including Penstar (a rebadged Hanvon M10): the vendor `hvpen` service.
+    Ported from the Apache-2.0 Hanvon Ink SDK (third_party/hanvon-ink-sdk).
+
+  When on, the keyboard claims pen ink for its visible writing area only and does
+  not draw pen strokes itself. Recognition still uses Android pen events. The
+  firmware ink is wiped 300 ms after the pen lifts, like the keyboard's own trace.
+  Finger strokes are drawn by the keyboard as before. The claim is released when
+  the keyboard hides, finishes, unbinds, rotates, switches to the key panel, hits
+  an error or the setting is turned off. It is never claimed over Ratta's or
+  Hanvon's own note apps (`com.ratta.*`, `com.hanvon.*`; Hanvon's package name is
+  unverified). Any vendor error turns fast ink off until the keyboard restarts;
+  Setup → Show diagnostics shows the backend status and last error.
+- **Direct-surface ink removed.** The panel does not show surface posts from an
+  ordinary app either, so it could not help.
+- **Setup is shorter.** One status line, then Set up, Try it and Pen ink. The error
+  report appears at the top only when there is one. Stroke timing, ink status,
+  keyboard events, ADB commands, Refresh and Android settings are under
+  **Show diagnostics**.
+
+Not tested on a device. Unknowns: whether the firmware accepts a claim from a
+keyboard window (which never takes focus), Supernote rectangle units (sent so
+they are correct whether the firmware reads right/bottom or width/height), and
+whether the ink stays inside the writing area. Test on a non-critical device
+first, and turn fast pen ink off if ink appears in other apps.
 
 ## Version 12: keyboard switch, shorter ink hold, direct-ink size fix
 
@@ -14,7 +49,7 @@ Experimental Supernote Nomad adaptation of [Unistroke Keyboard](https://github.c
   layer reported all the space it was offered, so the keyboard grew to fill the
   screen (reproduced docked: 366 px to 1,872 px). It now takes no space of its own
   and is laid out to cover exactly the writing area. Direct ink is still
-  experimental and off by default.
+  experimental and off by default. (Removed in version 13.)
 
 ## Version 11: pen-ink diagnostics and direct-surface ink (experimental)
 
@@ -143,16 +178,16 @@ Crashes in Android or firmware code outside this app's process or callbacks may 
 - Separate package: `io.github.tmatz.hackers_unistroke_keyboard.nomad`.
 - No requested platform permissions, network access, background notification or haptics. AndroidX adds an app-private signature permission to the merged APK.
 
-Android's normal rendering path is used. Pen latency, ghosting, palm rejection and firmware compatibility need testing on a Nomad. No Supernote private refresh API is used. The recogniser accepts touch input as well as pen input.
+Android's normal rendering path is used unless fast pen ink is turned on (version 13). Pen latency, ghosting, palm rejection and firmware compatibility need testing on a Nomad. No private refresh or waveform API is used. The recogniser accepts touch input as well as pen input.
 
 ## Install and use
 
 1. Keep the existing system keyboard enabled as a fallback.
 2. Sideload `nomad-unistroke-debug.apk`, or run `adb install -r nomad-unistroke-debug.apk` from an authorised computer.
 3. Open **Nomad Unistroke** in the device app list. Tap **Enable keyboard**, enable Nomad Unistroke in Android settings, return, then tap **Choose keyboard**.
-4. Select Nomad Unistroke and tap the test field. Status shows whether Android reports the keyboard as registered, enabled and selected. It refreshes when you return to setup; use **Refresh status** after dismissing the picker.
+4. Select Nomad Unistroke and tap the test field. Status shows whether Android reports the keyboard as registered, enabled and selected. It refreshes when you return to setup; after dismissing the picker, use **Refresh** under **Show diagnostics**.
 
-This update uses the same package and signing key as versions 1–11 and should install over them; uninstalling is not required. Minimum Android version is now API 21 (Nomad uses Android 11). Rui confirmed version 2 can run on Nomad, but reported inverted colours, missing keyboard in Obsidian, and a blank keyboard followed by stock-keyboard fallback in Firefox. Those failures have not been reproduced on hardware here. Version 4 crashed on tablets because of a stale tablet layout; version 6 fixes that and requires device verification. Firmware may hide the app entry, settings or picker. With authorised ADB, launch setup using `adb shell am start -n io.github.tmatz.hackers_unistroke_keyboard.nomad/io.github.tmatz.hackers_unistroke_keyboard.SetupActivity`. Inspect `adb shell ime list -s` and enable/select the component below only if it appears. Setup also displays these commands and handles missing or blocked settings screens.
+This update uses the same package and signing key as versions 1–12 and should install over them; uninstalling is not required. Minimum Android version is now API 21 (Nomad uses Android 11). Rui confirmed version 2 can run on Nomad, but reported inverted colours, missing keyboard in Obsidian, and a blank keyboard followed by stock-keyboard fallback in Firefox. Those failures have not been reproduced on hardware here. Version 4 crashed on tablets because of a stale tablet layout; version 6 fixes that and requires device verification. Firmware may hide the app entry, settings or picker. With authorised ADB, launch setup using `adb shell am start -n io.github.tmatz.hackers_unistroke_keyboard.nomad/io.github.tmatz.hackers_unistroke_keyboard.SetupActivity`. Inspect `adb shell ime list -s` and enable/select the component below only if it appears. Setup also displays these commands and handles missing or blocked settings screens.
 
 ```sh
 adb shell ime enable io.github.tmatz.hackers_unistroke_keyboard.nomad/io.github.tmatz.hackers_unistroke_keyboard.GestureInputMethod
@@ -165,7 +200,7 @@ Every keyboard can read text entered through it. Test in a disposable note, not 
 
 ## Failure diagnostics
 
-If the keyboard shows an error message, disappears or reverts, switch to the stock keyboard, open setup and tap Refresh status. Copy the error report if one is shown. If you have authorised ADB access, immediately capture:
+If the keyboard shows an error message, disappears or reverts, switch to the stock keyboard, open setup, tap **Show diagnostics**, then **Refresh**. Copy the error report if one is shown. If you have authorised ADB access, immediately capture:
 
 ```sh
 adb logcat -d -b crash
