@@ -79,6 +79,29 @@ public class InkHoldReminderTest {
         assertFalse(ink.hasHeldInk());
     }
 
+    @Test public void inkFollowsThePenBeforePenUp() {
+        ImeLifecycleTest.TestIme ime = harness.start();
+        View decor = ime.getWindow().getWindow().getDecorView();
+        InkGestureView ink = decor.findViewById(R.id.gestures_overlay);
+        float[] c = harness.centre(ink);
+        int[] at = new int[2];
+        ink.getLocationInWindow(at);
+        int row = Math.round(c[1]) - at[1];
+        long down = SystemClock.uptimeMillis();
+        harness.touch(decor, MotionEvent.ACTION_DOWN, c[0] - 60, c[1], down, down);
+        int[] seen = new int[4];
+        for (int i = 1; i <= 20; i++) {
+            harness.idle(16);
+            harness.touch(decor, MotionEvent.ACTION_MOVE, c[0] - 60 + 6 * i, c[1], down, SystemClock.uptimeMillis());
+            if (i % 5 == 0) seen[i / 5 - 1] = darkPixelsAlongRow(ink, row);
+        }
+        System.out.println("mid-stroke dark pixels: " + java.util.Arrays.toString(seen));
+        for (int k = 1; k < 4; k++) assertTrue("ink grows with the pen: " + java.util.Arrays.toString(seen), seen[k] > seen[k - 1]);
+        assertTrue(seen[0] > 0);
+        harness.touch(decor, MotionEvent.ACTION_UP, c[0] + 60, c[1], down, SystemClock.uptimeMillis());
+        ime.onDestroy();
+    }
+
     @Test public void cursorModeTrailIsNotHeld() {
         ImeLifecycleTest.TestIme ime = harness.start();
         View decor = ime.getWindow().getWindow().getDecorView();

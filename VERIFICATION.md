@@ -1,4 +1,36 @@
-# Version 1.0-nomad.10 verification
+# Version 1.0-nomad.11 verification
+
+20 November 2026, after Rui reported on the Nomad that ink appears only once the
+pen lifts. Local results only; the cause on the Nomad is not yet established.
+
+Command: `WORKSPACE_TMP_BASE=/tmp make clean && WORKSPACE_TMP_BASE=/tmp make check`
+(exit 0). Log: `/workspace/tmp/nomad-unistroke/logs/v11-check.log`. 16 Bun tests,
+53 Robolectric API 30 tests, lint 0 errors / 58 warnings.
+
+- `InkHoldReminderTest.inkFollowsThePenBeforePenUp`: rendering the ink view after
+  every 5th move of a stroke, before pen-up, shows the line growing (38, 68, 98,
+  128 dark pixels on the stroke row). The keyboard draws while the pen moves;
+  the Nomad's delay is outside the app's drawing code.
+- `InkRendererTest` (4 tests):
+  - a live stroke reports 20 moves, none late, under 150 ms maximum delay, the
+    duration, and the screen updates drawn while the pen was down; the verdict
+    says moves arrived live and the keyboard drew;
+  - moves whose event times are 600 ms old are all counted late and the verdict
+    says the firmware is holding pen input;
+  - turning direct-surface ink on from preferences adds a non-clickable
+    full-size SurfaceView to both writing areas immediately. Until the surface
+    exists, standard drawing continues and strokes are recognised. Once it
+    exists, the view stops drawing ink itself and recognition is unchanged.
+    When it is destroyed, standard drawing returns, and turning the option off
+    removes it;
+  - the Setup button toggles the preference and its label; the last-stroke line
+    appears.
+
+Not verified: whether the Nomad delivers pen moves live, whether its panel
+refreshes during pen contact, and whether direct-surface ink is shown there.
+Robolectric does not run real frames or SurfaceFlinger composition.
+
+# Version 1.0-nomad.10 verification (previous)
 
 20 November 2026, following Rui's request to show symbols in the reminder.
 Local results only; no device acceptance.

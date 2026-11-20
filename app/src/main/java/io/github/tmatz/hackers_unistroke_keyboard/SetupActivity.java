@@ -22,6 +22,8 @@ public class SetupActivity extends Activity {
     private TextView message;
     private TextView diagnostics;
     private TextView crash;
+    private TextView inkStats;
+    private Button inkMode;
 
     @Override
     public void onCreate(Bundle state) {
@@ -68,6 +70,13 @@ public class SetupActivity extends Activity {
                 | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
                 | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         content.addView(test, new LinearLayout.LayoutParams(-1, -2));
+        text(content, R.string.setup_ink_label);
+        inkMode = button(content, R.string.setup_ink_standard, this::toggleInkMode);
+        inkMode.setId(R.id.setup_ink_mode);
+        inkStats = text(content, R.string.setup_ink_none);
+        inkStats.setId(R.id.setup_ink_stats);
+        inkStats.setTextSize(14);
+        inkStats.setTextIsSelectable(true);
         text(content, R.string.setup_adb_label);
         TextView adb = text(content, R.string.setup_checking);
         adb.setText(getString(R.string.setup_adb_commands, imeComponent().flattenToString()));
@@ -87,6 +96,33 @@ public class SetupActivity extends Activity {
     public void onResume() {
         super.onResume();
         refreshStatus();
+        // Same process as the keyboard: show each test stroke's timing as it ends.
+        InkGestureView.setStatsListener(stats -> runOnUiThread(this::refreshInk));
+    }
+
+    @Override
+    public void onPause() {
+        InkGestureView.setStatsListener(null);
+        super.onPause();
+    }
+
+    private android.content.SharedPreferences layoutPrefs() {
+        return getSharedPreferences(GestureInputMethod.LAYOUT_PREFS, MODE_PRIVATE);
+    }
+
+    private void toggleInkMode() {
+        boolean direct = !layoutPrefs().getBoolean(GestureInputMethod.INK_DIRECT, false);
+        layoutPrefs().edit().putBoolean(GestureInputMethod.INK_DIRECT, direct).apply();
+        refreshInk();
+    }
+
+    private void refreshInk() {
+        if (inkMode == null || inkStats == null) return;
+        boolean direct = layoutPrefs().getBoolean(GestureInputMethod.INK_DIRECT, false);
+        inkMode.setText(direct ? R.string.setup_ink_direct : R.string.setup_ink_standard);
+        InkGestureView.Stats stats = InkGestureView.lastStats();
+        if (stats == null) inkStats.setText(R.string.setup_ink_none);
+        else inkStats.setText(getString(R.string.setup_ink_last, stats.summary()));
     }
 
     private ComponentName imeComponent() {
@@ -99,6 +135,7 @@ public class SetupActivity extends Activity {
 
     private void refreshStatus() {
         if (status == null) return;
+        refreshInk();
         if (diagnostics != null) diagnostics.setText(ImeDiagnostics.recent(this));
         if (crash != null) {
             String report = CrashReports.last(this);
@@ -173,7 +210,7 @@ public class SetupActivity extends Activity {
         return view;
     }
 
-    private void button(LinearLayout parent, int resource, Runnable action) {
+    private Button button(LinearLayout parent, int resource, Runnable action) {
         Button button = new Button(this);
         button.setText(resource);
         button.setTextColor(Color.BLACK);
@@ -188,6 +225,7 @@ public class SetupActivity extends Activity {
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
         params.topMargin = dp(8); // clear gap so neighbouring outlines do not read as a double line
         parent.addView(button, params);
+        return button;
     }
 
     private int dp(int value) {

@@ -45,12 +45,22 @@ implements IKeyboardService
         });
         resources = new ApplicationResources(getApplicationContext());
         mViewController = new ViewController();
+        getSharedPreferences(LAYOUT_PREFS, MODE_PRIVATE).registerOnSharedPreferenceChangeListener(inkModeListener);
     }
+
+    static final String INK_DIRECT = "ink_direct";
+
+    /** Strong reference: SharedPreferences keeps listeners weakly. */
+    private final android.content.SharedPreferences.OnSharedPreferenceChangeListener inkModeListener =
+        (prefs, key) -> {
+            if (INK_DIRECT.equals(key)) guard("ink mode", () -> mViewController.applyInkMode());
+        };
 
     @Override
     public void onDestroy()
     {
         guard("destroy", () -> {
+            getSharedPreferences(LAYOUT_PREFS, MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(inkModeListener);
             stopGestures();
             session.end();
             ImeDiagnostics.record(this, "service destroyed");
@@ -456,6 +466,12 @@ implements IKeyboardService
             };
         }
 
+        /** Standard or direct-surface ink, from the setup screen's choice. */
+        void applyInkMode() {
+            boolean direct = getSharedPreferences(LAYOUT_PREFS, MODE_PRIVATE).getBoolean(INK_DIRECT, false);
+            for (InkGestureView ink : inkViews) ink.setDirectInk(direct);
+        }
+
         void setInkActive(boolean active) {
             for (InkGestureView ink : inkViews) ink.setInputActive(active);
         }
@@ -539,6 +555,7 @@ implements IKeyboardService
             final InkGestureView overlayNum = view.findViewById(R.id.gestures_overlay_num);
             inkViews.add(overlay);
             inkViews.add(overlayNum);
+            applyInkMode();
 
             overlay.addOnGestureListener(
                 new OnGestureUnistrokeListener(GestureStore.FLAG_CATEGORY_ALPHABET)

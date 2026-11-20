@@ -13,6 +13,11 @@
     <string name="setup_firmware_notice">These controls request standard Android settings. Supernote firmware may hide or restrict them; no system settings are changed automatically.</string>
     <string name="setup_test_label">3. Test input</string>
     <string name="setup_test_hint">Tap here and write a few letters or numbers.</string>
+    <string name="setup_ink_label">4. Pen ink. Write in the test field, then read the timing below. Only timing is recorded, never positions or text, and only in memory.</string>
+    <string name="setup_ink_standard">Ink drawing: standard (tap to try direct surface)</string>
+    <string name="setup_ink_direct">Ink drawing: direct surface (tap for standard)</string>
+    <string name="setup_ink_none">No stroke yet.</string>
+    <string name="setup_ink_last">Last stroke: %1$s</string>
     <string name="setup_adb_label">If settings or the picker are unavailable, use an authorised ADB connection. List keyboards first; enable and select only if this component appears:</string>
     <string name="setup_adb_commands">adb shell ime list -s\n\nadb shell ime enable %1$s\n\nadb shell ime set %1$s</string>
     <string name="setup_android_settings">Open Android settings</string>
@@ -44,6 +49,8 @@
     <string name="reminder_description">Stroke reminder: letters, digits and controls, or symbols in special-character mode; the small circle marks where to start</string>
     <string name="hide_keyboard_description">Hide the keyboard</string>
     <item name="setup_test_input" type="id" />
+    <item name="setup_ink_mode" type="id" />
+    <item name="setup_ink_stats" type="id" />
     <string name="ink_alphabet">Handwriting letters</string>
     <string name="ink_numbers">Handwriting numbers</string>
 </resources>

@@ -1,6 +1,34 @@
-# Nomad Unistroke 1.0-nomad.10
+# Nomad Unistroke 1.0-nomad.11
 
 Experimental Supernote Nomad adaptation of [Unistroke Keyboard](https://github.com/tmatz/android-unistroke-keyboard), licensed GPL-3.0. This uses upstream unistroke templates; it is not Palm's proprietary Graffiti implementation.
+
+## Version 11: pen-ink diagnostics and direct-surface ink (experimental)
+
+Rui reported on the Nomad that ink appears only after the pen lifts. Locally the
+keyboard draws while the pen moves (a regression test renders mid-stroke and sees
+the line grow), so the hold-up is between the app and the panel: either the
+firmware delivers pen moves late, or it does not refresh the screen while the pen
+is down. This build tells those apart and offers an alternative renderer.
+
+- **Pen-ink timing in Setup (section 4).** After each stroke in the test field,
+  Setup shows: pen or finger, duration, number of pen moves, the largest delay
+  between a move happening and reaching the keyboard, how many moves were late
+  (over 150 ms), and how many screen updates the keyboard drew while the pen was
+  down. It ends with a one-line verdict. Only timing is kept, in memory; never
+  positions, shapes or text.
+- **Unbuffered pen input.** The keyboard asks Android to deliver each pen move as
+  it happens rather than once per frame.
+- **Direct-surface ink (off by default).** The Setup button switches the keyboard
+  to drawing ink on a transparent surface layer that is posted to the display on
+  every pen move, bypassing the normal frame. It applies immediately. If that
+  surface is unavailable the keyboard keeps drawing ink the standard way.
+
+How to read the verdict:
+- "pen moves arrived late, in a burst": the firmware holds pen input until the pen
+  lifts. No keyboard can draw ink it has not been given.
+- "arrived live and the keyboard drew" but nothing on screen until pen-up: the
+  display is not refreshing during contact. Try direct-surface ink.
+- "arrived live but no screen update was drawn": a keyboard problem; report it.
 
 ## Version 10: symbols in the reminder
 
@@ -110,7 +138,7 @@ Android's normal rendering path is used. Pen latency, ghosting, palm rejection a
 3. Open **Nomad Unistroke** in the device app list. Tap **Enable keyboard**, enable Nomad Unistroke in Android settings, return, then tap **Choose keyboard**.
 4. Select Nomad Unistroke and tap the test field. Status shows whether Android reports the keyboard as registered, enabled and selected. It refreshes when you return to setup; use **Refresh status** after dismissing the picker.
 
-This update uses the same package and signing key as versions 1–9 and should install over them; uninstalling is not required. Minimum Android version is now API 21 (Nomad uses Android 11). Rui confirmed version 2 can run on Nomad, but reported inverted colours, missing keyboard in Obsidian, and a blank keyboard followed by stock-keyboard fallback in Firefox. Those failures have not been reproduced on hardware here. Version 4 crashed on tablets because of a stale tablet layout; version 6 fixes that and requires device verification. Firmware may hide the app entry, settings or picker. With authorised ADB, launch setup using `adb shell am start -n io.github.tmatz.hackers_unistroke_keyboard.nomad/io.github.tmatz.hackers_unistroke_keyboard.SetupActivity`. Inspect `adb shell ime list -s` and enable/select the component below only if it appears. Setup also displays these commands and handles missing or blocked settings screens.
+This update uses the same package and signing key as versions 1–10 and should install over them; uninstalling is not required. Minimum Android version is now API 21 (Nomad uses Android 11). Rui confirmed version 2 can run on Nomad, but reported inverted colours, missing keyboard in Obsidian, and a blank keyboard followed by stock-keyboard fallback in Firefox. Those failures have not been reproduced on hardware here. Version 4 crashed on tablets because of a stale tablet layout; version 6 fixes that and requires device verification. Firmware may hide the app entry, settings or picker. With authorised ADB, launch setup using `adb shell am start -n io.github.tmatz.hackers_unistroke_keyboard.nomad/io.github.tmatz.hackers_unistroke_keyboard.SetupActivity`. Inspect `adb shell ime list -s` and enable/select the component below only if it appears. Setup also displays these commands and handles missing or blocked settings screens.
 
 ```sh
 adb shell ime enable io.github.tmatz.hackers_unistroke_keyboard.nomad/io.github.tmatz.hackers_unistroke_keyboard.GestureInputMethod
