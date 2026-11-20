@@ -307,9 +307,13 @@ implements IKeyboardService
             cursorGeneration = -1;
         }
 
+        /** False until every view reference belongs to one complete inflation. */
+        private boolean viewsReady;
+
         public View onCreateInputView()
         {
             stopGestures();
+            viewsReady = false;
             keyListeners.clear();
             inkViews.clear();
             viewGeneration++;
@@ -324,6 +328,7 @@ implements IKeyboardService
             setupKeyboardView(mainView);
             setupExtendKey(mainView);
             mInfoView.setup(mainView);
+            viewsReady = true;
 
             update();
 
@@ -524,7 +529,7 @@ implements IKeyboardService
         public void update()
         {
             // Editors may start before Android creates the input view.
-            if (mButtonShift == null) return;
+            if (!viewsReady || mButtonShift == null) return;
             if (mViewModel.isCapsLockOn())
             {
                 mButtonShift.setBackgroundResource(R.drawable.button_locked);

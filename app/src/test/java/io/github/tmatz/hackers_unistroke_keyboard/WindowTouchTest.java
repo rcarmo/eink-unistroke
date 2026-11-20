@@ -46,6 +46,7 @@ public class WindowTouchTest {
         } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
         ime.showWindow(true);
         idle(100);
+        assertEquals("input view creation and start must not fail", "", CrashReports.last(ime));
         return ime;
     }
     private void idle(long ms) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms)); }
@@ -139,5 +140,23 @@ public class WindowTouchTest {
         assertTrue(report.contains("Caused by: java.lang.IllegalArgumentException: inner line"));
         assertTrue(report.contains("  at io.github.tmatz.hackers_unistroke_keyboard.WindowTouchTest."));
         assertFalse(report.contains(longMessage.toString()));
+    }
+
+    @Test public void recentReportsKeepTheOriginalFailureNewestFirst() {
+        android.content.Context context = org.robolectric.RuntimeEnvironment.getApplication();
+        CrashReports.clear(context);
+        CrashReports.caught(context, "first", new ClassCastException("root cause"));
+        CrashReports.caught(context, "second", new NullPointerException("consequence"));
+        for (int i = 0; i < 4; i++) CrashReports.caught(context, "later", new IllegalStateException("repeat " + i));
+        String reports = CrashReports.last(context);
+        assertEquals(3, reports.split(java.util.regex.Pattern.quote(CrashReports.SEPARATOR)).length);
+        assertTrue(reports.startsWith("Nomad Unistroke"));
+        assertTrue(reports.indexOf("repeat 3") < reports.indexOf("repeat 2"));
+        CrashReports.clear(context);
+        CrashReports.caught(context, "create input view", new ClassCastException("root cause"));
+        CrashReports.caught(context, "start input view", new NullPointerException("consequence"));
+        reports = CrashReports.last(context);
+        assertTrue(reports.contains("ClassCastException: root cause"));
+        assertTrue(reports.indexOf("NullPointerException") < reports.indexOf("ClassCastException"));
     }
 }

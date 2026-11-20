@@ -7,10 +7,14 @@ Use `make build`, `make test`, `make lint`, `make check`. Java 21, Android platf
 35/build-tools 35.0.0, Gradle wrapper 8.9. Version 4 implements the source-audit fixes;
 minimum API 21. Version 2 ran on Rui's Nomad but had visibility/fallback and colour
 issues. Version 4 crashed during use on every device Rui tried; cause unknown and
-not reproduced locally. Version 5 contains IME failures and records a setup-visible
-error report (CrashReports/NomadApplication); it is not a confirmed fix. Keep every
-new IME entry point guarded and never put editor text/strokes in reports.
-Tests include 32 Robolectric API30 regressions and 9 Bun profile checks. `make check`
+Version 5 contains IME failures and records setup-visible error reports
+(CrashReports/NomadApplication). Its M10C report identified the cause: a stale
+layout-sw600dp/input_method.xml with plain GestureOverlayView (ClassCastException);
+removed in version 6. Keep a single input layout or test every resource variant
+(TabletWindowTouchTest). Keep every IME entry point guarded and never put editor
+text/strokes in reports. After deleting resources, run `make clean` before tests:
+stale merged resources survived an incremental run.
+Tests include 38 Robolectric API30 regressions and 10 Bun profile checks. `make check`
 also compiles the instrumentation APK; it does not execute device tests.
 `make instrument ALLOW_IME_TEST=1` is explicitly opt-in, needs authorised API30+ ADB,
 and temporarily changes the selected keyboard. Record the previous IME first.

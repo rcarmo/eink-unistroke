@@ -15,6 +15,8 @@ final class CrashReports {
     private static final String KEY = "last";
     private static final int MAX_FRAMES = 40;
     private static final int MAX_MESSAGE = 120;
+    private static final int MAX_REPORTS = 3;
+    static final String SEPARATOR = "\n---- earlier ----\n";
     private static boolean installed;
 
     private CrashReports() {}
@@ -43,6 +45,7 @@ final class CrashReports {
         }
     }
 
+    /** Up to MAX_REPORTS recent reports, newest first. */
     static String last(Context context) {
         return prefs(context).getString(KEY, "");
     }
@@ -80,7 +83,11 @@ final class CrashReports {
     }
 
     private static void store(Context context, String where, Throwable error, boolean synchronous) {
-        SharedPreferences.Editor editor = prefs(context).edit().putString(KEY, format(where, error));
+        // Keep a few reports: a first failure often causes later ones (newest first).
+        String[] previous = last(context).isEmpty() ? new String[0] : last(context).split(java.util.regex.Pattern.quote(SEPARATOR));
+        StringBuilder reports = new StringBuilder(format(where, error));
+        for (int i = 0; i < previous.length && i < MAX_REPORTS - 1; i++) reports.append(SEPARATOR).append(previous[i]);
+        SharedPreferences.Editor editor = prefs(context).edit().putString(KEY, reports.toString());
         if (synchronous) editor.commit(); else editor.apply();
         Log.e("NomadUnistroke", where, error);
     }

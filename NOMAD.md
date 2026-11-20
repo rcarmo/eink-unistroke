@@ -1,6 +1,17 @@
-# Nomad Unistroke 1.0-nomad.5
+# Nomad Unistroke 1.0-nomad.6
 
 Experimental Supernote Nomad adaptation of [Unistroke Keyboard](https://github.com/tmatz/android-unistroke-keyboard), licensed GPL-3.0. This uses upstream unistroke templates; it is not Palm's proprietary Graffiti implementation.
+
+## Version 6: tablet crash fix
+
+Rui's version 5 error report (Android 14 / API 34, Rockchip M10C tablet) identified the crash: tablets with a smallest width of at least 600 dp loaded a stale upstream `layout-sw600dp/input_method.xml`. It still declared plain `GestureOverlayView`, so input-view creation failed casting it to `InkGestureView`. Version 4 crashed there; version 5 contained the failure and showed the error panel. The same stale layout also explains version 2's white-on-black panels on the Nomad.
+
+- Removed the stale tablet layout; all screen sizes use the monochrome Nomad layout. Tablet button sizes from `values-sw600dp/dimens.xml` remain.
+- Panel updates are skipped until one inflation has completed, avoiding the secondary `TextView.setText` NullPointerException.
+- Setup keeps the three most recent error reports, newest first, so a root failure is not overwritten by consequences.
+- Regressions run the full window-touch scenarios at tablet portrait and 10-inch landscape qualifiers. With the old layout restored they reproduce the reported ClassCastException; without it they pass. A profile test rejects any input layout variant that uses plain GestureOverlayView or a black panel.
+
+Local Robolectric tests do not replace device testing on the M10C and Nomad.
 
 ## Version 5: crash containment and error report
 
@@ -38,7 +49,7 @@ Android's normal rendering path is used. Pen latency, ghosting, palm rejection a
 3. Open **Nomad Unistroke** in the device app list. Tap **Enable keyboard**, enable Nomad Unistroke in Android settings, return, then tap **Choose keyboard**.
 4. Select Nomad Unistroke and tap the test field. Status shows whether Android reports the keyboard as registered, enabled and selected. It refreshes when you return to setup; use **Refresh status** after dismissing the picker.
 
-This update uses the same package and signing key as versions 1–4 and should install over them; uninstalling is not required. Minimum Android version is now API 21 (Nomad uses Android 11). Rui confirmed version 2 can run on Nomad, but reported inverted colours, missing keyboard in Obsidian, and a blank keyboard followed by stock-keyboard fallback in Firefox. Those failures have not been reproduced on hardware here. Version 4 crashed on Rui's devices; version 5 requires device verification. Firmware may hide the app entry, settings or picker. With authorised ADB, launch setup using `adb shell am start -n io.github.tmatz.hackers_unistroke_keyboard.nomad/io.github.tmatz.hackers_unistroke_keyboard.SetupActivity`. Inspect `adb shell ime list -s` and enable/select the component below only if it appears. Setup also displays these commands and handles missing or blocked settings screens.
+This update uses the same package and signing key as versions 1–5 and should install over them; uninstalling is not required. Minimum Android version is now API 21 (Nomad uses Android 11). Rui confirmed version 2 can run on Nomad, but reported inverted colours, missing keyboard in Obsidian, and a blank keyboard followed by stock-keyboard fallback in Firefox. Those failures have not been reproduced on hardware here. Version 4 crashed on tablets because of a stale tablet layout; version 6 fixes that and requires device verification. Firmware may hide the app entry, settings or picker. With authorised ADB, launch setup using `adb shell am start -n io.github.tmatz.hackers_unistroke_keyboard.nomad/io.github.tmatz.hackers_unistroke_keyboard.SetupActivity`. Inspect `adb shell ime list -s` and enable/select the component below only if it appears. Setup also displays these commands and handles missing or blocked settings screens.
 
 ```sh
 adb shell ime enable io.github.tmatz.hackers_unistroke_keyboard.nomad/io.github.tmatz.hackers_unistroke_keyboard.GestureInputMethod

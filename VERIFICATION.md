@@ -1,4 +1,36 @@
-# Version 1.0-nomad.5 verification
+# Version 1.0-nomad.6 verification
+
+20 November 2026. Root cause from Rui's version 5 report (Android 14 / API 34,
+Rockchip M10C): stale `layout-sw600dp/input_method.xml` inflated plain
+`GestureOverlayView`; `onCreateInputView` threw ClassCastException at
+`setupGestureOverlays`, followed by a contained NullPointerException in
+`InfoView.setText`. The tablet layout is removed.
+
+Reproduction: TabletWindowTouchTest (sw702dp portrait xhdpi; sw800dp 1280x800
+landscape mdpi) with the old layout restored failed 3 of 5 tests, recording
+`ClassCastException: class android.gesture.GestureOverlayView cannot be cast to
+... InkGestureView` in `contained in create input view`. After removal and
+`make clean`: 5 of 5 pass. (An incremental run after deletion still used stale
+merged resources.)
+
+Command: `WORKSPACE_TMP_BASE=/tmp make check` from clean build (exit 0).
+
+- Ten Bun profile tests passed, including all input layout variants using
+  InkGestureView and no black panel.
+- Thirty-eight Robolectric API 30 tests passed: EditorSessionTest 7,
+  ImeLifecycleTest 6, ImeWindowTest 3, InkSessionTest 7,
+  SourceAuditRegressionTest 6, TabletWindowTouchTest 5, WindowTouchTest 4. Window
+  tests now assert input-view creation/start recorded no failure.
+- Android lint: zero errors, 59 warnings.
+- APK contains only `res/layout/input_method.xml`; versionCode 6 / 1.0-nomad.6;
+  both signatures verified with certificate SHA-256
+  `e2670809c94d7d5f69d9a4b7ec55d51c37079632e5dbe6fc480000a4a9bfd55f`.
+- `git diff --check` passed.
+
+Device acceptance on the M10C and Nomad remains open. Full log:
+`/workspace/tmp/nomad-unistroke/logs/v6-check.log`.
+
+# Version 1.0-nomad.5 verification (previous)
 
 18 November 2026, OpenJDK 21 / Gradle 8.9 / AGP 8.7.3 / Bun.
 

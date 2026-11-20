@@ -22,7 +22,7 @@ test('setup provides diagnostics, editable test field and firmware error handlin
   }
   expect(source).toMatch(/onResume\(\)[\s\S]*?refreshStatus\(\);/);
   expect(source).not.toMatch(/Settings\.(Secure|System)\.put|WRITE_SECURE_SETTINGS/);
-  expect(read('app/build.gradle.kts')).toContain('versionCode = 5');
+  expect(read('app/build.gradle.kts')).toContain('versionCode = 6');
 });
 test('high contrast monochrome writing areas and enlarged targets', () => {
   const layout = read('app/src/main/res/layout/input_method.xml');
@@ -68,4 +68,17 @@ test('failures are contained and reported in setup without editor contents', () 
   expect(setup).toContain('CrashReports.last(this)');
   expect(reports).toContain('MAX_FRAMES');
   expect(reports).not.toContain('getTextBeforeCursor');
+});
+test('every input layout variant uses the monochrome InkGestureView', () => {
+  const { readdirSync, existsSync } = require('node:fs');
+  const res = new URL('../app/src/main/res/', import.meta.url);
+  const variants = readdirSync(res).filter((d: string) => d.startsWith('layout'))
+    .filter((d: string) => existsSync(new URL(d + '/input_method.xml', res)));
+  expect(variants.length).toBeGreaterThan(0);
+  for (const d of variants) {
+    const xml = readFileSync(new URL(d + '/input_method.xml', res), 'utf8');
+    expect(xml).not.toContain('<android.gesture.GestureOverlayView');
+    expect((xml.match(/<io\.github\.tmatz\.hackers_unistroke_keyboard\.InkGestureView/g) || []).length).toBe(2);
+    expect(xml).not.toContain('#000000"');
+  }
 });

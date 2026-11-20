@@ -26,7 +26,7 @@
     <string name="setup_picker_unavailable">Firmware did not allow opening the keyboard picker. Use the ADB diagnostic below.</string>
     <string name="setup_diagnostics_label">Recent IME lifecycle status (no typed text or strokes). Refresh after a failure; review before sharing.</string>
     <string name="ime_failure">Nomad Unistroke hit an internal error and stopped this panel instead of crashing. Tap here to switch keyboard, then open the Nomad Unistroke app to copy the error report.</string>
-    <string name="setup_crash_label">Last error report (exception and code locations only; no typed text or strokes). Review before sharing.</string>
+    <string name="setup_crash_label">Recent error reports, newest first (exception and code locations only; no typed text or strokes). Review before sharing.</string>
     <string name="setup_crash_none">No error recorded.</string>
     <string name="setup_crash_copy">Copy error report</string>
     <string name="setup_crash_clear">Clear error report</string>
