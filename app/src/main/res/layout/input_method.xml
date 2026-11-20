@@ -33,6 +33,16 @@
                 android:layout_width="@dimen/handle_button_width"
                 android:textScaleX="0.8"/>
 
+            <Button
+                android:id="@+id/button_reminder"
+                android:text="@string/reminder_button"
+                android:contentDescription="@string/reminder_button_description"
+                style="@style/NomadKey"
+                android:background="@drawable/key"
+                android:layout_height="match_parent"
+                android:layout_width="@dimen/handle_button_width"
+                android:textScaleX="0.8"/>
+
             <TextView
                 android:id="@+id/drag_handle"
                 android:text="@string/drag_handle"
@@ -55,6 +65,13 @@
                 android:textScaleX="0.8"/>
 
         </LinearLayout>
+
+        <io.github.tmatz.hackers_unistroke_keyboard.AlphabetReminderView
+            android:id="@+id/reminder"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="2dip"
+            android:visibility="gone"/>
 
         <LinearLayout
             android:layout_width="match_parent"

@@ -12,8 +12,8 @@ android {
         // Nomad uses Android 11; API 21 also supports the light/tint configuration.
         minSdk = 21
         targetSdk = 33
-        versionCode = 8
-        versionName = "1.0-nomad.8"
+        versionCode = 9
+        versionName = "1.0-nomad.9"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         
         vectorDrawables { 

@@ -1,4 +1,42 @@
-# Version 1.0-nomad.8 verification
+# Version 1.0-nomad.9 verification
+
+20 November 2026, following Rui's request for a floating keyboard 80% of the size,
+an alphabet reminder button and better ink responsiveness. "80 percent smaller"
+was taken to mean 80% of the previous size; a fifth of the size would leave a
+writing area too small to use. Local results only; no device acceptance.
+
+Command: `WORKSPACE_TMP_BASE=/tmp make clean && WORKSPACE_TMP_BASE=/tmp make check`
+(exit 0). Log: `/workspace/tmp/nomad-unistroke/logs/v9-check.log`.
+
+- 16 Bun tests passed, adding: every compact floating dimension is 80% of v8
+  (±0.5 dp), and the reminder and ink hold are wired (no filled reminder paint).
+- 46 Robolectric API 30 tests passed (43 + `InkHoldReminderTest` 3):
+  - After pen-up the framework path is empty but the held stroke is drawn (over
+    100 dark pixels along the stroke row, final segment included). It is still
+    there 600 ms later and gone after 700 ms, with no dark pixels left. A new
+    pen-down clears it immediately, and a stroke on the other panel clears it
+    too. Cursor-mode drags are not held. Detach/destroy clears it.
+  - ABC shows 44 reminder cells (a–z, 0–9, then controls). The choice survives
+    input-view recreation, writing works with the reminder open, and floating
+    with it open stays inside the window.
+  - `FloatingKeyboardTest` also checks that locked SHIFT uses the compact outline
+    while floating. `EinkRenderTest` renders the reminder docked and floating,
+    checks the compact locked rings by pixel, and asserts FLOAT clears modifiers.
+- Independent render reviews: floating panel about 52% of screen width; labels
+  clear of strokes; compact locked SHIFT readable with both rings visible; no
+  doubled lines or fills. The reviewer still found the q, 4, t/7 and 9 templates
+  somewhat ambiguous, and the arrow strokes narrow. These are the recogniser's
+  own templates (most typical variant) and were not redrawn by hand.
+- Android lint: zero errors, 58 warnings.
+- APK: versionCode 9 / 1.0-nomad.9, four raw gesture libraries, no tablet layout
+  variant, same certificate SHA-256
+  `e2670809c94d7d5f69d9a4b7ec55d51c37079632e5dbe6fc480000a4a9bfd55f`.
+
+Not verified: real e-ink stroke latency and whether the 0.7 s hold is enough or
+too long on the Nomad; pen comfort in the smaller floating writing areas;
+reminder legibility on the panel.
+
+# Version 1.0-nomad.8 verification (previous)
 
 20 November 2026, following Rui's request for compact floating, fewer lines and
 rounded corners. Local results only; no device acceptance yet.

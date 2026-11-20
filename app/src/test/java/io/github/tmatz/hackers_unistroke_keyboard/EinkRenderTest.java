@@ -135,6 +135,17 @@ public class EinkRenderTest {
         assertWhiteFaceBlackOutline(keys, panel, decor.findViewById(R.id.keyboard_area), "extra-key grid");
         harness.stroke(decor, key[0], key[1], 0, 0, 1, 10);
 
+        // ABC stroke reminder, docked.
+        float[] abc = harness.centre(decor.findViewById(R.id.button_reminder));
+        harness.stroke(decor, abc[0], abc[1], 0, 0, 1, 10);
+        harness.idle(100);
+        Bitmap reminderDocked = render(panel);
+        save(reminderDocked, "reminder-docked");
+        assertMonochrome(reminderDocked, "reminder docked");
+        abc = harness.centre(decor.findViewById(R.id.button_reminder));
+        harness.stroke(decor, abc[0], abc[1], 0, 0, 1, 10);
+        harness.idle(100);
+
         // Floating: the window outside the panel draws nothing at all.
         float[] f = harness.centre(decor.findViewById(R.id.button_float));
         harness.stroke(decor, f[0], f[1], 0, 0, 1, 10);
@@ -144,9 +155,27 @@ public class EinkRenderTest {
         root.draw(new Canvas(transparent));
         View floatingPanel = decor.findViewById(R.id.keyboard_panel);
         assertEquals("nothing drawn above the floating panel", 0, Color.alpha(transparent.getPixel(root.getWidth() / 2, Math.max(0, floatingPanel.getTop() / 2))));
+        View floatingShift = decor.findViewById(R.id.button_shift);
+        assertEquals("FLOAT/DOCK cancels input and clears modifiers", R.drawable.key,
+                org.robolectric.Shadows.shadowOf(floatingShift.getBackground()).getCreatedFromResId());
+        float[] fs = harness.centre(floatingShift);
+        harness.stroke(decor, fs[0], fs[1], 0, 0, 1, 10);
+        harness.stroke(decor, fs[0], fs[1], 0, 0, 1, 10);
+        assertEquals("SHIFT locked again, compact outline", R.drawable.button_locked_compact,
+                org.robolectric.Shadows.shadowOf(floatingShift.getBackground()).getCreatedFromResId());
+        Bitmap shiftCell = render(floatingShift);
+        int ringPixels = 0;
+        for (int y = 0; y < shiftCell.getHeight(); y++) if (Color.red(shiftCell.getPixel(Math.round(3 * ime.getResources().getDisplayMetrics().density), y)) < 128) ringPixels++;
+        assertTrue("locked rings drawn in compact cell: " + ringPixels + " of " + shiftCell.getHeight(), ringPixels > shiftCell.getHeight() / 3);
         Bitmap floating = render(root);
         save(floating, "floating-window");
         assertMonochrome(floating, "floating");
+        abc = harness.centre(decor.findViewById(R.id.button_reminder));
+        harness.stroke(decor, abc[0], abc[1], 0, 0, 1, 10);
+        harness.idle(100);
+        Bitmap floatingReminder = render(root);
+        save(floatingReminder, "floating-reminder");
+        assertMonochrome(floatingReminder, "floating reminder");
         assertEquals("", CrashReports.last(ime));
         ime.onDestroy();
     }

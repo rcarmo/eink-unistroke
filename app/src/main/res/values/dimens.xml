@@ -7,9 +7,10 @@
     <dimen name="gestures_overlay_num_width">0dip</dimen>    
     <dimen name="handle_height">32dip</dimen>
     <dimen name="handle_button_width">72dip</dimen>
-    <dimen name="floating_max_width">400dip</dimen>
+    <dimen name="floating_max_width">320dip</dimen>
     <dimen name="floating_margin">16dip</dimen>
-    <dimen name="compact_button_width">44dip</dimen>
-    <dimen name="compact_button_height">38dip</dimen>
-    <dimen name="compact_handle_height">28dip</dimen>
+    <dimen name="compact_button_width">35dip</dimen>
+    <dimen name="compact_button_height">30dip</dimen>
+    <dimen name="compact_handle_height">22dip</dimen>
+    <dimen name="compact_handle_button_width">44dip</dimen>
 </resources>

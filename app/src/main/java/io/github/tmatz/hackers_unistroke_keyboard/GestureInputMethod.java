@@ -330,10 +330,23 @@ implements IKeyboardService
                 stopGestures();
                 root.setFloating(!root.isFloating(), root.fractionX(), root.fractionY());
                 applyCompact(view, root.isFloating());
+                update(); // compact or full-size modifier outlines
                 saveFloating(root);
                 label.run();
                 activateInputView();
                 ImeDiagnostics.record(GestureInputMethod.this, "keyboard " + (root.isFloating() ? "floating" : "docked"));
+            }));
+            final View reminder = view.findViewById(R.id.reminder);
+            final Button reminderButton = view.findViewById(R.id.button_reminder);
+            final Runnable showReminder = () -> {
+                boolean shown = prefs.getBoolean("reminder", false);
+                reminder.setVisibility(shown ? View.VISIBLE : View.GONE);
+                reminderButton.setBackgroundResource(shown ? R.drawable.bar_active : R.drawable.key);
+            };
+            showReminder.run();
+            reminderButton.setOnClickListener(v -> guard("reminder toggle", () -> {
+                prefs.edit().putBoolean("reminder", reminder.getVisibility() != View.VISIBLE).apply();
+                showReminder.run();
             }));
             view.findViewById(R.id.button_hide).setOnClickListener(v -> guard("hide", () -> {
                 stopGestures();
@@ -359,7 +372,7 @@ implements IKeyboardService
             }));
         }
 
-        /** Floating is compact: smaller side keys and handle bar, smaller key text. */
+        /** Floating is compact (80% of the earlier compact size): smaller keys, bar and text. */
         private void applyCompact(View view, boolean compact)
         {
             android.content.res.Resources r = getResources();
@@ -376,13 +389,23 @@ implements IKeyboardService
                     lp.height = height;
                     key.setLayoutParams(lp);
                     if (key instanceof TextView)
-                        ((TextView) key).setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, compact ? 12 : 14);
+                        ((TextView) key).setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, compact ? 10 : 14);
                 }
             }
             View bar = view.findViewById(R.id.handle_bar);
             ViewGroup.LayoutParams lp = bar.getLayoutParams();
             lp.height = r.getDimensionPixelSize(compact ? R.dimen.compact_handle_height : R.dimen.handle_height);
             bar.setLayoutParams(lp);
+            int barButton = r.getDimensionPixelSize(compact ? R.dimen.compact_handle_button_width : R.dimen.handle_button_width);
+            for (int id : new int[] { R.id.button_float, R.id.button_reminder, R.id.button_hide })
+            {
+                TextView button = view.findViewById(id);
+                ViewGroup.LayoutParams blp = button.getLayoutParams();
+                blp.width = barButton;
+                button.setLayoutParams(blp);
+                button.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, compact ? 10 : 14);
+            }
+            ((TextView) view.findViewById(R.id.drag_handle)).setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, compact ? 10 : 14);
         }
 
         private void saveFloating(FloatingKeyboardLayout root)
@@ -640,17 +663,20 @@ implements IKeyboardService
         {
             // Editors may start before Android creates the input view.
             if (!viewsReady || mButtonShift == null) return;
+            boolean compact = floatingRoot != null && floatingRoot.isFloating();
+            int active = compact ? R.drawable.button_active_compact : R.drawable.button_active;
+            int locked = compact ? R.drawable.button_locked_compact : R.drawable.button_locked;
             if (mViewModel.isCapsLockOn())
             {
-                mButtonShift.setBackgroundResource(R.drawable.button_locked);
+                mButtonShift.setBackgroundResource(locked);
             }
             else
             {
-                mButtonShift.setBackgroundResource(mViewModel.isShiftOn() ? R.drawable.button_active : R.drawable.key);
+                mButtonShift.setBackgroundResource(mViewModel.isShiftOn() ? active : R.drawable.key);
             }
 
-            mButtonCtrl.setBackgroundResource(mViewModel.isCtrlOn() ? R.drawable.button_active : R.drawable.key);
-            mButtonAlt.setBackgroundResource(mViewModel.isAltOn() ? R.drawable.button_active : R.drawable.key);
+            mButtonCtrl.setBackgroundResource(mViewModel.isCtrlOn() ? active : R.drawable.key);
+            mButtonAlt.setBackgroundResource(mViewModel.isAltOn() ? active : R.drawable.key);
             mInfoView.setText(mViewModel.isSpecialOn() ? "special" : "");
         }
 
@@ -829,7 +855,8 @@ implements IKeyboardService
 
                 for (GestureOverlayView v: overlay)
                 {
-                    v.clear(false);
+                    if (v instanceof InkGestureView) ((InkGestureView) v).clearForCursor();
+                    else v.clear(false);
                 }
 
                 super.onStart();

@@ -76,4 +76,29 @@ describe("e-ink resources", () => {
       expect(["#FF000000", "#000000", "@color/gesture_color", "@color/text_color"]).toContain(m[2]);
     }
   });
+
+  test("floating is 80% of the v8 compact size", () => {
+    const dimen = (file: string, name: string) =>
+      Number(read(join(res, file)).match(new RegExp(`name="${name}">([\\d.]+)dip<`))?.[1]);
+    const v8: Record<string, [string, string, number][]> = {
+      "values/dimens.xml": [["floating_max_width", "", 400], ["compact_button_width", "", 44], ["compact_button_height", "", 38], ["compact_handle_height", "", 28]],
+      "values-sw600dp/dimens.xml": [["floating_max_width", "", 460], ["compact_button_width", "", 48], ["compact_button_height", "", 42]],
+    };
+    for (const [file, entries] of Object.entries(v8)) {
+      for (const [name, , old] of entries) expect(Math.abs(dimen(file, name) - old * 0.8)).toBeLessThanOrEqual(0.5);
+    }
+  });
+
+  test("ABC reminder and e-ink ink hold are wired", () => {
+    const im = read(join(res, "layout", "input_method.xml"));
+    expect(im).toContain('android:id="@+id/button_reminder"');
+    expect(im).toContain("AlphabetReminderView");
+    const java = join(import.meta.dir, "..", "app", "src", "main", "java", "io", "github", "tmatz", "hackers_unistroke_keyboard");
+    const ink = readFileSync(join(java, "InkGestureView.java"), "utf8");
+    expect(ink).toMatch(/INK_HOLD_MS = \d+/);
+    expect(ink).toContain("postDelayed(releaseHeld, INK_HOLD_MS)");
+    const reminder = readFileSync(join(java, "AlphabetReminderView.java"), "utf8");
+    expect(reminder).toContain("R.raw.gestures_alphabet");
+    expect(reminder).not.toMatch(/Style\.FILL\b/);
+  });
 });

@@ -56,6 +56,13 @@ public class FloatingKeyboardTest {
         assertEquals(compactHeight, decor.findViewById(R.id.button_alt).getHeight());
         assertEquals(ime.getResources().getDimensionPixelSize(R.dimen.compact_handle_height),
                 decor.findViewById(R.id.handle_bar).getHeight());
+        // Compact modifier outlines while floating (SHIFT locked = two taps).
+        float[] shift = harness.centre(decor.findViewById(R.id.button_shift));
+        harness.stroke(decor, shift[0], shift[1], 0, 0, 1, 10);
+        harness.stroke(decor, shift[0], shift[1], 0, 0, 1, 10);
+        assertEquals(R.drawable.button_locked_compact,
+                org.robolectric.Shadows.shadowOf(decor.findViewById(R.id.button_shift).getBackground()).getCreatedFromResId());
+        harness.stroke(decor, shift[0], shift[1], 0, 0, 1, 10);
 
         InputMethodService.Insets floating = new InputMethodService.Insets();
         ime.onComputeInsets(floating);

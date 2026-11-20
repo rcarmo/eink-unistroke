@@ -38,6 +38,9 @@
     <string name="drag_handle">═══</string>
     <string name="drag_handle_description">Drag to move the floating keyboard</string>
     <string name="hide_keyboard">HIDE</string>
+    <string name="reminder_button">ABC</string>
+    <string name="reminder_button_description">Show or hide the stroke alphabet reminder</string>
+    <string name="reminder_description">Stroke reminder: each letter, digit and control stroke; the small circle marks where to start</string>
     <string name="hide_keyboard_description">Hide the keyboard</string>
     <item name="setup_test_input" type="id" />
     <string name="ink_alphabet">Handwriting letters</string>

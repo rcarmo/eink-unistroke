@@ -1,6 +1,26 @@
-# Nomad Unistroke 1.0-nomad.8
+# Nomad Unistroke 1.0-nomad.9
 
 Experimental Supernote Nomad adaptation of [Unistroke Keyboard](https://github.com/tmatz/android-unistroke-keyboard), licensed GPL-3.0. This uses upstream unistroke templates; it is not Palm's proprietary Graffiti implementation.
+
+## Version 9: smaller floating, stroke reminder, steadier ink
+
+- **Floating is 80% of the v8 size**: up to 320 dp wide (368 dp on tablets),
+  35×30 dp side keys (38×34 dp on tablets), a 22 dp bar and 10 sp labels. On a
+  Nomad-sized screen the panel is about 52% of the width. Modifier outlines use
+  smaller compact variants there.
+- **ABC reminder.** The ABC button in the bar shows or hides a reminder strip above
+  the writing areas: a–z, 0–9, then space, backspace, shift, ctrl and the four
+  arrows. Each cell draws the recogniser's own template, using the most typical
+  variant of each character, with a small open circle where the stroke starts.
+  ABC gets a rounded outline while the reminder is shown, and the choice is
+  remembered. Writing still works with it open.
+- **Ink stays visible after the pen lifts.** Android's gesture view erased the
+  stroke the moment the pen lifted, often before the e-ink panel had finished
+  drawing it, and dropped the last segment. The finished stroke, including that
+  segment, now stays on screen for 0.7 s and is then cleared in one update.
+  Starting the next stroke clears it at once. Cursor-mode drags are not held.
+- FLOAT/DOCK cancels any input in progress and clears SHIFT/CTRL/ALT, as before;
+  the keys now show that correctly.
 
 ## Version 8: compact floating, single lines, rounded frame
 
@@ -78,7 +98,7 @@ Android's normal rendering path is used. Pen latency, ghosting, palm rejection a
 3. Open **Nomad Unistroke** in the device app list. Tap **Enable keyboard**, enable Nomad Unistroke in Android settings, return, then tap **Choose keyboard**.
 4. Select Nomad Unistroke and tap the test field. Status shows whether Android reports the keyboard as registered, enabled and selected. It refreshes when you return to setup; use **Refresh status** after dismissing the picker.
 
-This update uses the same package and signing key as versions 1–7 and should install over them; uninstalling is not required. Minimum Android version is now API 21 (Nomad uses Android 11). Rui confirmed version 2 can run on Nomad, but reported inverted colours, missing keyboard in Obsidian, and a blank keyboard followed by stock-keyboard fallback in Firefox. Those failures have not been reproduced on hardware here. Version 4 crashed on tablets because of a stale tablet layout; version 6 fixes that and requires device verification. Firmware may hide the app entry, settings or picker. With authorised ADB, launch setup using `adb shell am start -n io.github.tmatz.hackers_unistroke_keyboard.nomad/io.github.tmatz.hackers_unistroke_keyboard.SetupActivity`. Inspect `adb shell ime list -s` and enable/select the component below only if it appears. Setup also displays these commands and handles missing or blocked settings screens.
+This update uses the same package and signing key as versions 1–8 and should install over them; uninstalling is not required. Minimum Android version is now API 21 (Nomad uses Android 11). Rui confirmed version 2 can run on Nomad, but reported inverted colours, missing keyboard in Obsidian, and a blank keyboard followed by stock-keyboard fallback in Firefox. Those failures have not been reproduced on hardware here. Version 4 crashed on tablets because of a stale tablet layout; version 6 fixes that and requires device verification. Firmware may hide the app entry, settings or picker. With authorised ADB, launch setup using `adb shell am start -n io.github.tmatz.hackers_unistroke_keyboard.nomad/io.github.tmatz.hackers_unistroke_keyboard.SetupActivity`. Inspect `adb shell ime list -s` and enable/select the component below only if it appears. Setup also displays these commands and handles missing or blocked settings screens.
 
 ```sh
 adb shell ime enable io.github.tmatz.hackers_unistroke_keyboard.nomad/io.github.tmatz.hackers_unistroke_keyboard.GestureInputMethod
