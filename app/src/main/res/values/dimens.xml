@@ -4,10 +4,12 @@
     <dimen name="button_height">48dip</dimen>
     <dimen name="cursor_tolerance">20dip</dimen>
     <dimen name="period_tolerance">5dip</dimen>
-    <dimen name="layout_margin">3dip</dimen>
     <dimen name="gestures_overlay_num_width">0dip</dimen>    
-    <dimen name="handle_height">36dip</dimen>
+    <dimen name="handle_height">32dip</dimen>
     <dimen name="handle_button_width">72dip</dimen>
-    <dimen name="floating_max_width">560dip</dimen>
-    <dimen name="floating_margin">8dip</dimen>
+    <dimen name="floating_max_width">400dip</dimen>
+    <dimen name="floating_margin">16dip</dimen>
+    <dimen name="compact_button_width">44dip</dimen>
+    <dimen name="compact_button_height">38dip</dimen>
+    <dimen name="compact_handle_height">28dip</dimen>
 </resources>

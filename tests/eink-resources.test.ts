@@ -27,14 +27,30 @@ describe("e-ink resources", () => {
   });
 
   test("key states are outlines on white, never filled", () => {
-    for (const name of ["button", "button_active", "button_locked", "panel", "keyboard_frame"]) {
+    for (const name of ["button", "button_active", "button_locked", "keyboard_frame"]) {
       const body = read(join(res, "drawable", `${name}.xml`));
       expect(body).toContain("<stroke");
       for (const m of body.matchAll(/<solid android:color="([^"]+)"/g)) expect(m[1].toUpperCase()).toBe("#FFFFFFFF");
       expect(body).not.toMatch(/gradient|ripple|android:alpha/);
     }
+    // Rounded corners on every outline.
+    for (const name of ["button", "button_active", "button_locked", "keyboard_frame"]) {
+      expect(read(join(res, "drawable", `${name}.xml`))).toMatch(/<corners android:radius="\d+dp"/);
+    }
+    // Cells inside groups draw no box of their own; groups share 1dp dividers.
+    expect(read(join(res, "drawable", "key.xml"))).not.toContain("<stroke");
+    const im = read(join(res, "layout", "input_method.xml"));
+    const kb = read(join(res, "layout", "keyboard.xml"));
+    // One rounded outline (the frame); the inside is a shared 1dp grid.
+    expect(im.match(/android:background="@drawable\/keyboard_frame"/g)?.length).toBe(1);
+    expect(im.match(/android:showDividers="middle"/g)?.length).toBe(5);
+    expect(kb.match(/android:showDividers="middle"/g)?.length).toBe(4);
+    expect(read(join(res, "drawable", "paper.xml"))).not.toContain("<stroke");
+    for (const layout of [im, kb]) {
+      for (const button of layout.match(/<Button[\s\S]*?\/>/g) ?? []) expect(button).toContain('android:background="@drawable/key"');
+    }
     // Active = thicker outline, locked = double outline.
-    expect(read(join(res, "drawable", "button_active.xml"))).toContain('android:width="4dp"');
+    expect(read(join(res, "drawable", "button_active.xml"))).toContain('android:width="3dp"');
     expect(read(join(res, "drawable", "button_locked.xml")).match(/<stroke/g)?.length).toBe(2);
   });
 

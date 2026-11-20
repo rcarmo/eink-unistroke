@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Whole keyboard: opaque white so floating mode never shows the app through gaps. -->
+<!-- The only outline: one rounded frame. Everything inside is a shared 1dp grid,
+     so no two lines ever run side by side. Opaque so floating mode hides the app. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <solid android:color="#FFFFFFFF" />
     <stroke android:width="2dp" android:color="#FF000000" />
+    <corners android:radius="14dp" />
     <padding android:left="2dp" android:top="2dp" android:right="2dp" android:bottom="2dp" />
 </shape>

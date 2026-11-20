@@ -40,14 +40,22 @@ public class FloatingKeyboardTest {
         ime.onComputeInsets(docked);
         assertNotEquals(InputMethodService.Insets.TOUCHABLE_INSETS_REGION, docked.touchableInsets);
 
+        int dockedHeight = decor.findViewById(R.id.keyboard_panel).getHeight();
         tap(decor, R.id.button_float);
         harness.idle(100);
         assertTrue(root.isFloating());
+        assertTrue("compact floating panel is shorter", decor.findViewById(R.id.keyboard_panel).getHeight() < dockedHeight);
         assertEquals("DOCK", ((android.widget.Button) decor.findViewById(R.id.button_float)).getText().toString());
         View panel = decor.findViewById(R.id.keyboard_panel);
         assertTrue("root spans the window, panel floats inside it", root.getHeight() > panel.getHeight());
         int maxWidth = ime.getResources().getDimensionPixelSize(R.dimen.floating_max_width);
         assertTrue(panel.getWidth() <= maxWidth && panel.getWidth() < root.getWidth());
+        int compactWidth = ime.getResources().getDimensionPixelSize(R.dimen.compact_button_width);
+        int compactHeight = ime.getResources().getDimensionPixelSize(R.dimen.compact_button_height);
+        assertEquals("compact keys while floating", compactWidth, decor.findViewById(R.id.button_ctrl).getWidth());
+        assertEquals(compactHeight, decor.findViewById(R.id.button_alt).getHeight());
+        assertEquals(ime.getResources().getDimensionPixelSize(R.dimen.compact_handle_height),
+                decor.findViewById(R.id.handle_bar).getHeight());
 
         InputMethodService.Insets floating = new InputMethodService.Insets();
         ime.onComputeInsets(floating);
@@ -100,6 +108,8 @@ public class FloatingKeyboardTest {
         ime.onComputeInsets(redocked);
         assertNotEquals(InputMethodService.Insets.TOUCHABLE_INSETS_REGION, redocked.touchableInsets);
         assertEquals(current.getWidth(), decor.findViewById(R.id.keyboard_panel).getWidth());
+        assertEquals("full-size keys when docked", ime.getResources().getDimensionPixelSize(R.dimen.button_width),
+                decor.findViewById(R.id.button_ctrl).getWidth());
 
         tap(decor, R.id.button_hide);
         harness.idle(100);

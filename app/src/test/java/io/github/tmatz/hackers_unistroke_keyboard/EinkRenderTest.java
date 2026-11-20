@@ -70,13 +70,14 @@ public class EinkRenderTest {
         view.getLocationInWindow(v);
         int x = v[0] - r[0], y = v[1] - r[1];
         int density = Math.round(view.getResources().getDisplayMetrics().density);
-        // Faces are white in the middle of an empty region (left/top edge, 1/4 inwards).
-        int faceX = x + view.getWidth() / 2, faceY = y + Math.max(1, view.getHeight() / 5);
+        // Faces are white just inside the outline at mid-height.
+        int faceX = x + 12 * density, faceY = y + view.getHeight() / 2;
         assertEquals(name + " face", Color.WHITE, bitmap.getPixel(faceX, faceY) | 0xFF000000);
         // A black outline crosses the vertical centre line near the left edge.
         boolean outline = false;
-        for (int dx = 0; dx < 6 * density && !outline; dx++) {
-            int p = bitmap.getPixel(Math.min(bitmap.getWidth() - 1, x + dx), y + view.getHeight() / 2);
+        // Shared grid: the line may be the frame or divider just outside the cell.
+        for (int dx = -3 * density; dx < 6 * density && !outline; dx++) {
+            int p = bitmap.getPixel(Math.max(0, Math.min(bitmap.getWidth() - 1, x + dx)), y + view.getHeight() / 2);
             outline = Color.red(p) <= 16;
         }
         assertTrue(name + " outline", outline);
@@ -93,8 +94,8 @@ public class EinkRenderTest {
         Bitmap docked = render(panel);
         save(docked, "docked");
         assertMonochrome(docked, "docked");
-        for (int id : new int[] {R.id.gestures_overlay, R.id.gestures_overlay_num, R.id.button_ctrl,
-                R.id.button_del, R.id.button_float, R.id.drag_handle}) {
+        // One frame + shared dividers bound every region.
+        for (int id : new int[] {R.id.left_panel, R.id.gesture_area, R.id.right_panel}) {
             assertWhiteFaceBlackOutline(docked, panel, decor.findViewById(id), "docked " + ime.getResources().getResourceEntryName(id));
         }
 
@@ -131,7 +132,7 @@ public class EinkRenderTest {
         Bitmap keys = render(panel);
         save(keys, "keys");
         assertMonochrome(keys, "keys");
-        assertWhiteFaceBlackOutline(keys, panel, decor.findViewById(R.id.keyboard_button_dpad_up), "arrow key");
+        assertWhiteFaceBlackOutline(keys, panel, decor.findViewById(R.id.keyboard_area), "extra-key grid");
         harness.stroke(decor, key[0], key[1], 0, 0, 1, 10);
 
         // Floating: the window outside the panel draws nothing at all.

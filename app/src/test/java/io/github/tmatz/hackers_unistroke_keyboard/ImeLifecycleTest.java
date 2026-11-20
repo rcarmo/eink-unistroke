@@ -97,7 +97,8 @@ public class ImeLifecycleTest {
         assertNull(view.getBackground());
         android.graphics.drawable.Drawable face = view.findViewById(R.id.keyboard_panel).getBackground();
         assertNotNull(face);
-        assertEquals(android.graphics.PixelFormat.OPAQUE, face.getOpacity());
+        // White face inside the rounded frame (only the corners outside it are transparent).
+        assertEquals(Color.WHITE, ((android.graphics.drawable.GradientDrawable) face).getColor().getDefaultColor());
         GestureOverlayView ink = view.findViewById(R.id.gestures_overlay);
         assertEquals(Color.BLACK, ink.getGestureColor());
         ime.onDestroy();

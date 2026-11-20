@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- E-ink: opaque white face, black outline only. No grey fills, gradients or alpha. -->
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:left="3dp" android:top="3dp" android:right="3dp" android:bottom="3dp">
-        <shape android:shape="rectangle">
-            <solid android:color="#FFFFFFFF" />
-            <stroke android:width="4dp" android:color="#FF000000" />
-        </shape>
-    </item>
-</layer-list>
+<!-- Modifier on: one thick rounded outline, well clear of the cell lines. Never filled. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android" android:inset="6dp">
+    <shape android:shape="rectangle">
+        <stroke android:width="3dp" android:color="#FF000000" />
+        <corners android:radius="8dp" />
+    </shape>
+</inset>

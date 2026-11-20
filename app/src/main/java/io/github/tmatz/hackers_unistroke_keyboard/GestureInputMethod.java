@@ -318,6 +318,7 @@ implements IKeyboardService
             final android.content.SharedPreferences prefs = getSharedPreferences(LAYOUT_PREFS, MODE_PRIVATE);
             root.setFloating(prefs.getBoolean("floating", false), prefs.getFloat("x", 0.5f), prefs.getFloat("y", 1f));
             floatingRoot = root;
+            applyCompact(view, root.isFloating());
             final Button toggle = view.findViewById(R.id.button_float);
             final Runnable label = () -> {
                 toggle.setText(root.isFloating() ? R.string.dock_keyboard : R.string.float_keyboard);
@@ -328,6 +329,7 @@ implements IKeyboardService
             toggle.setOnClickListener(v -> guard("float toggle", () -> {
                 stopGestures();
                 root.setFloating(!root.isFloating(), root.fractionX(), root.fractionY());
+                applyCompact(view, root.isFloating());
                 saveFloating(root);
                 label.run();
                 activateInputView();
@@ -355,6 +357,32 @@ implements IKeyboardService
                         return true;
                 }
             }));
+        }
+
+        /** Floating is compact: smaller side keys and handle bar, smaller key text. */
+        private void applyCompact(View view, boolean compact)
+        {
+            android.content.res.Resources r = getResources();
+            int width = r.getDimensionPixelSize(compact ? R.dimen.compact_button_width : R.dimen.button_width);
+            int height = r.getDimensionPixelSize(compact ? R.dimen.compact_button_height : R.dimen.button_height);
+            for (int panelId : new int[] { R.id.left_panel, R.id.right_panel })
+            {
+                ViewGroup panel = view.findViewById(panelId);
+                for (int i = 0; i < panel.getChildCount(); i++)
+                {
+                    View key = panel.getChildAt(i);
+                    ViewGroup.LayoutParams lp = key.getLayoutParams();
+                    lp.width = width;
+                    lp.height = height;
+                    key.setLayoutParams(lp);
+                    if (key instanceof TextView)
+                        ((TextView) key).setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, compact ? 12 : 14);
+                }
+            }
+            View bar = view.findViewById(R.id.handle_bar);
+            ViewGroup.LayoutParams lp = bar.getLayoutParams();
+            lp.height = r.getDimensionPixelSize(compact ? R.dimen.compact_handle_height : R.dimen.handle_height);
+            bar.setLayoutParams(lp);
         }
 
         private void saveFloating(FloatingKeyboardLayout root)
@@ -618,11 +646,11 @@ implements IKeyboardService
             }
             else
             {
-                mButtonShift.setBackgroundResource(mViewModel.isShiftOn() ? R.drawable.button_active : R.drawable.button);
+                mButtonShift.setBackgroundResource(mViewModel.isShiftOn() ? R.drawable.button_active : R.drawable.key);
             }
 
-            mButtonCtrl.setBackgroundResource(mViewModel.isCtrlOn() ? R.drawable.button_active : R.drawable.button);
-            mButtonAlt.setBackgroundResource(mViewModel.isAltOn() ? R.drawable.button_active : R.drawable.button);
+            mButtonCtrl.setBackgroundResource(mViewModel.isCtrlOn() ? R.drawable.button_active : R.drawable.key);
+            mButtonAlt.setBackgroundResource(mViewModel.isAltOn() ? R.drawable.button_active : R.drawable.key);
             mInfoView.setText(mViewModel.isSpecialOn() ? "special" : "");
         }
 

@@ -1,4 +1,34 @@
-# Version 1.0-nomad.7 verification
+# Version 1.0-nomad.8 verification
+
+20 November 2026, following Rui's request for compact floating, fewer lines and
+rounded corners. Local results only; no device acceptance yet.
+
+Command: `WORKSPACE_TMP_BASE=/tmp make clean && WORKSPACE_TMP_BASE=/tmp make check`
+(exit 0). Log: `/workspace/tmp/nomad-unistroke/logs/v8-check.log`.
+
+- 14 Bun tests passed. `eink-resources.test.ts` now also requires rounded corners on
+  every outline, exactly one outlined frame in the input view, shared dividers
+  (5 in the input view, 4 in the extra-key grid), no outline on cells, and every
+  key using the borderless cell background.
+- 43 Robolectric API 30 tests passed. `FloatingKeyboardTest` now also checks that
+  floating uses the compact key and bar sizes, the floating panel is shorter than
+  the docked one, and docking restores full-size keys. `EinkRenderTest` checks the
+  frame/divider lines around each region and white faces.
+- Two independent model reviews of the renders: the first found nested group
+  outlines creating seven doubled-line locations, which led to the shared-grid
+  design; the second found no doubled lines, square outer corners, fills or
+  colour, adequate SHIFT clearance, and a compact floating panel (about 66% of
+  width and 17% of height on a Nomad-sized screen).
+- Android lint: zero errors, 58 warnings (unused `border`, `paper` and
+  `layout_margin` removed).
+- APK: versionCode 8 / 1.0-nomad.8, no tablet layout variant, same certificate
+  SHA-256 `e2670809c94d7d5f69d9a4b7ec55d51c37079632e5dbe6fc480000a4a9bfd55f`.
+
+Not verified: e-ink rendering of the 1 dp lines and the narrow gap in the locked
+ring, real touch pass-through, drag on the Nomad, and firmware handling of the
+floating window.
+
+# Version 1.0-nomad.7 verification (previous)
 
 20 November 2026. E-ink styling (black and white, outlines only) and a floating
 keyboard. Device acceptance is still open: these are local Robolectric/resource

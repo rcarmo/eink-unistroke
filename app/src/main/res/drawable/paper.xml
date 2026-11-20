@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Writing area: white with a black outline. -->
+<!-- Opaque white with no outline: the extra-key grid covers the writing areas and
+     reuses the surrounding shared dividers as its border. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <solid android:color="#FFFFFFFF" />
-    <stroke android:width="2dp" android:color="#FF000000" />
 </shape>

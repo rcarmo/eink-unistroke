@@ -60,7 +60,7 @@ public class SetupActivity extends Activity {
         test.setHint(R.string.setup_test_hint);
         test.setTextColor(Color.BLACK);
         test.setHintTextColor(Color.BLACK);
-        test.setBackgroundResource(R.drawable.panel);
+        test.setBackgroundResource(R.drawable.button);
         test.setPadding(dp(12), dp(12), dp(12), dp(12));
         test.setTextSize(20);
         test.setMinLines(3);
@@ -185,7 +185,9 @@ public class SetupActivity extends Activity {
         button.setAllCaps(false);
         button.setMinHeight(dp(52));
         button.setOnClickListener(view -> action.run());
-        parent.addView(button, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+        params.topMargin = dp(8); // clear gap so neighbouring outlines do not read as a double line
+        parent.addView(button, params);
     }
 
     private int dp(int value) {
