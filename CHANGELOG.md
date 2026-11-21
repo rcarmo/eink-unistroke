@@ -2,6 +2,11 @@
 
 Version N has `versionCode` N. Versions 1–19 were named `1.0-nomad.N` (application ID `io.github.tmatz.hackers_unistroke_keyboard.nomad`); from version 20 they are `1.0-eink.N` (`io.github.rcarmo.einkunistroke`). Device reports below come from the Supernote Nomad, a Hanvon-based tablet and a Rockchip M10C tablet; everything else was tested locally with Robolectric and Android lint. See [testing status](docs/testing.md).
 
+## Version 21
+
+- Reported on version 20: the keyboard does not stay selected and does not open in ordinary apps. Cause not yet known; no app code selects another keyboard. Setup now records each change of the system-selected keyboard (its input-method ID only) in Recent keyboard events, so a report shows what replaced this one.
+- The ADB commands in Setup and the install guide now use the short ID, `io.github.rcarmo.einkunistroke/.GestureInputMethod`. Since version 20 the application ID equals the Java package, so Android stores this form and `ime set` may not accept the long form.
+
 ## Version 20
 
 - Renamed **E-ink Unistroke**, with application ID and Java package `io.github.rcarmo.einkunistroke` and version names `1.0-eink.N`, replacing upstream's namespace and the Nomad-specific name. Android treats it as a different app: uninstall versions 1–19 (`io.github.tmatz.hackers_unistroke_keyboard.nomad`), then enable and select the keyboard again. Settings such as floating position and fast pen ink start from defaults. Log tag `EinkUnistroke`; build variables `EINK_*`; debug key path `~/.local/share/eink-unistroke/signing/debug.keystore`.

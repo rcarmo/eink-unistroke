@@ -94,4 +94,12 @@ public class SetupScreenTest {
             assertTrue(part, text.contains(part));
         }
     }
+
+    @Test public void adbFallbackUsesTheImeIdAndroidStores() {
+        SetupActivity setup = open();
+        String id = new android.content.ComponentName(setup, GestureInputMethod.class).flattenToShortString();
+        assertEquals("io.github.rcarmo.einkunistroke/.GestureInputMethod", id);
+        TextView adb = setup.findViewById(R.id.setup_adb);
+        assertTrue(adb.getText().toString(), adb.getText().toString().contains("adb shell ime set " + id));
+    }
 }

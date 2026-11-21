@@ -110,7 +110,8 @@ public class SetupActivity extends Activity {
         diagnostics = small(details, R.string.setup_checking);
         heading(details, R.string.setup_adb_label);
         TextView adb = small(details, R.string.setup_checking);
-        adb.setText(getString(R.string.setup_adb_commands, imeComponent().flattenToString()));
+        adb.setId(R.id.setup_adb);
+        adb.setText(getString(R.string.setup_adb_commands, imeComponent().flattenToShortString()));
         LinearLayout detailButtons = row(details);
         button(detailButtons, R.string.setup_refresh, this::refreshStatus);
         button(detailButtons, R.string.setup_android_settings, () -> openSettings(Settings.ACTION_SETTINGS));
@@ -210,6 +211,8 @@ public class SetupActivity extends Activity {
         inkStats.setText(text);
     }
 
+    private String lastDefaultIme;
+
     private ComponentName imeComponent() {
         return new ComponentName(this, GestureInputMethod.class);
     }
@@ -244,6 +247,12 @@ public class SetupActivity extends Activity {
             }
             String defaultIme = Settings.Secure.getString(getContentResolver(), Settings.Secure.DEFAULT_INPUT_METHOD);
             boolean selected = defaultIme != null && component.equals(ComponentName.unflattenFromString(defaultIme));
+            // Which keyboard Android has selected (an input-method ID, not user data), so a
+            // report shows what replaced this one when it does not stay selected.
+            if (defaultIme != null && !defaultIme.equals(lastDefaultIme)) {
+                lastDefaultIme = defaultIme;
+                ImeDiagnostics.record(this, "setup: selected keyboard " + defaultIme + ", this one enabled=" + enabled);
+            }
             status.setText(getString(R.string.setup_status,
                     getString(registered ? R.string.setup_yes : R.string.setup_no),
                     getString(enabled ? R.string.setup_yes : R.string.setup_no),

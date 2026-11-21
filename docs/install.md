@@ -33,13 +33,13 @@ Some e-ink firmware hides the app entry, the keyboard settings or the picker. Se
 
 ```sh
 # open Setup
-adb shell am start -n io.github.rcarmo.einkunistroke/io.github.rcarmo.einkunistroke.SetupActivity
+adb shell am start -n io.github.rcarmo.einkunistroke/.SetupActivity
 
 # list keyboards; continue only if E-ink Unistroke appears
 adb shell ime list -s
 
-adb shell ime enable io.github.rcarmo.einkunistroke/io.github.rcarmo.einkunistroke.GestureInputMethod
-adb shell ime set io.github.rcarmo.einkunistroke/io.github.rcarmo.einkunistroke.GestureInputMethod
+adb shell ime enable io.github.rcarmo.einkunistroke/.GestureInputMethod
+adb shell ime set io.github.rcarmo.einkunistroke/.GestureInputMethod
 ```
 
 Setup also shows these commands under **Show diagnostics → ADB fallback**.

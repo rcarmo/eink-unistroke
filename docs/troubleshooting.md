@@ -38,3 +38,12 @@ adb shell settings get secure default_input_method
 ## Reporting a problem
 
 Open an issue with the device model, Android version, app version (shown at the bottom of Setup), what you did, what happened, and the error report or **Recent keyboard events** if available.
+
+## Keyboard does not stay selected
+
+1. Uninstall any older Nomad Unistroke (version 19 or earlier). It is a separate app.
+2. In Setup, check that the status line shows Installed, Enabled and Selected as Yes.
+3. Some firmware has its own keyboard setting in addition to Android's. If the device settings offer a keyboard choice, select E-ink Unistroke there too.
+4. Open another app, return to Setup and open Show diagnostics. Each change of the selected keyboard appears as `setup: selected keyboard <ID>` in Recent keyboard events. Send these lines and the status line with a report.
+
+With ADB, `adb shell settings get secure default_input_method` shows the selected keyboard and `adb logcat -d | grep -i InputMethodManager` can show why Android changed it.

@@ -65,6 +65,7 @@
     <item name="setup_details" type="id" />
     <item name="setup_details_toggle" type="id" />
     <item name="setup_about" type="id" />
+    <item name="setup_adb" type="id" />
     <string name="ink_alphabet">Handwriting letters</string>
     <string name="ink_numbers">Handwriting numbers</string>
 </resources>
