@@ -136,12 +136,20 @@ abstract class FirmwareInk {
         main.removeCallbacks(clearTask);
     }
 
-    /** A pen stroke ended: wipe the firmware ink after the hold. */
+    /**
+     * How long firmware ink stays after pen-up, given the keyboard's own hold. The hold
+     * exists so a slow panel can finish showing the stroke; a backend whose ink is already
+     * on screen when the pen lifts can return 0.
+     */
+    protected long clearHoldMs(long keyboardHoldMs) { return keyboardHoldMs; }
+
+    /** A pen stroke ended: wipe the firmware ink, after the hold if the backend needs one. */
     void strokeEnded(long holdMs) {
         if (!drawsStylus()) return;
         clearPending = true;
         main.removeCallbacks(clearTask);
-        main.postDelayed(clearTask, Math.max(0, holdMs));
+        long hold = clearHoldMs(holdMs);
+        if (hold <= 0) clearNow(); else main.postDelayed(clearTask, hold);
     }
 
     private void clearNow() {

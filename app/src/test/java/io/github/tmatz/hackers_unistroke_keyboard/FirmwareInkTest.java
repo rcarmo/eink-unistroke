@@ -300,8 +300,9 @@ public class FirmwareInkTest {
                 "2:nomad-unistroke 10 400 0",
                 "1:nomad-unistroke 1 0 0 1404 1400 0"), calls);
         calls.clear();
-        ink.strokeEnded(0);
-        harness.idle(10);
+        ink.strokeEnded(300);
+        assertTrue("Supernote keeps the hold", calls.isEmpty());
+        harness.idle(310);
         assertEquals(Arrays.asList("6:nomad-unistroke 255 0"), calls);
         calls.clear();
         ink.release();
@@ -347,9 +348,9 @@ public class FirmwareInkTest {
                 "setDrawArea[77, 0, 1400, 1404, 1872]", "setExceptionArea[77, 0, 0, 0, 0]",
                 "setAreaActive[77, true]", "enablePen[77, true]"), calls);
         calls.clear();
-        ink.strokeEnded(0);
-        harness.idle(10);
-        assertEquals(Arrays.asList("resetData[]"), calls);
+        ink.strokeEnded(300);
+        assertEquals("Hanvon clears at pen-up, ignoring the keyboard's hold",
+                Arrays.asList("resetData[]"), calls);
         calls.clear();
         ink.release();
         assertEquals(Arrays.asList("enablePen[77, false]", "setAreaActive[77, false]", "endService[77, L]"), calls);

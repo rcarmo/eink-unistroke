@@ -1,4 +1,22 @@
-# Version 1.0-nomad.14 verification
+# Version 1.0-nomad.15 verification
+
+21 November 2026, after Rui reported that fast pen ink works on his Hanvon tablet
+and can clear at pen-up. Local results only.
+
+Command: `WORKSPACE_TMP_BASE=/tmp make clean && WORKSPACE_TMP_BASE=/tmp make check`
+(exit 0). Log: `/workspace/tmp/nomad-unistroke/logs/v15-check.log`. 17 Bun tests,
+67 Robolectric API 30 tests (0 failures), lint 0 errors / 60 warnings.
+
+- `FirmwareInkTest.hanvonSessionOpensConfiguresClearsAndCloses`: with a 300 ms
+  keyboard hold, Hanvon `resetData()` runs at pen-up, before any delay.
+- `FirmwareInkTest.supernoteTransactionsFollowTheDocumentedLayout`: Supernote
+  sends nothing at pen-up and clears after 300 ms.
+
+Device evidence: Hanvon fast pen ink works (Rui). Not yet reported: Supernote
+firmware ink on the Nomad with version 14, and the release checks (other apps,
+vendor note app, rotation, sleep/wake) on either tablet.
+
+# Version 1.0-nomad.14 verification (previous)
 
 20 November 2026, after Rui's Nomad readout: pen moves live (max delay 10 ms,
 5 screen updates during a 0.19 s stroke) and "Supernote service
