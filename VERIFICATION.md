@@ -1,4 +1,26 @@
-# Version 1.0-nomad.16 verification
+# Version 1.0-nomad.17 verification
+
+21 November 2026, after Rui asked for the floating keyboard to be 20% narrower.
+Local results only.
+
+Command: `WORKSPACE_TMP_BASE=/tmp make clean && WORKSPACE_TMP_BASE=/tmp make check`
+(exit 0). Log: `/workspace/tmp/nomad-unistroke/logs/v17-check.log`. 17 Bun tests,
+67 Robolectric API 30 tests (0 failures), lint 0 errors / 60 warnings. A
+comment-only edit to the two dimens files followed; the APK was rebuilt with
+`make build` afterwards.
+
+- `floating_max_width` 256 dp (294 dp on sw600dp), 80% of version 9; the
+  resource test checks width at 64% of version 8 and keys at 80%.
+- `FloatingKeyboardTest` (phone, Nomad and landscape tablet qualifiers): panel
+  within the new maximum and narrower than the screen, compact keys unchanged,
+  dragging and clamping still pass.
+- Independent review of the floating renders: panel about 42% of screen width,
+  no truncated labels or overlaps; writing areas about 41% and 31% of the panel.
+
+Not verified on a device: whether the narrower writing areas are comfortable
+for real strokes.
+
+# Version 1.0-nomad.16 verification (previous)
 
 21 November 2026, after Rui asked for Supernote ink to clear at pen-up as well.
 Local results only.

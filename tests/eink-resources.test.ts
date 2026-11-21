@@ -77,7 +77,7 @@ describe("e-ink resources", () => {
     }
   });
 
-  test("floating is 80% of the v8 compact size", () => {
+  test("floating keys are 80% of v8 and the width 64% of v8", () => {
     const dimen = (file: string, name: string) =>
       Number(read(join(res, file)).match(new RegExp(`name="${name}">([\\d.]+)dip<`))?.[1]);
     const v8: Record<string, [string, string, number][]> = {
@@ -85,7 +85,11 @@ describe("e-ink resources", () => {
       "values-sw600dp/dimens.xml": [["floating_max_width", "", 460], ["compact_button_width", "", 48], ["compact_button_height", "", 42]],
     };
     for (const [file, entries] of Object.entries(v8)) {
-      for (const [name, , old] of entries) expect(Math.abs(dimen(file, name) - old * 0.8)).toBeLessThanOrEqual(0.5);
+      // Rui later asked for floating to be another 20% narrower (width only).
+      for (const [name, , old] of entries) {
+        const scale = name === "floating_max_width" ? 0.8 * 0.8 : 0.8;
+        expect(Math.abs(dimen(file, name) - old * scale)).toBeLessThanOrEqual(0.5);
+      }
     }
   });
 

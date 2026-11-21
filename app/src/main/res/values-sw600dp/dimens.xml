@@ -4,7 +4,7 @@
     <dimen name="button_height">48dip</dimen>
     <dimen name="cursor_tolerance">20dip</dimen>
     <dimen name="gestures_overlay_num_width">160dip</dimen>
-    <dimen name="floating_max_width">368dip</dimen>
+    <dimen name="floating_max_width">294dip</dimen><!-- v17: 80% of v9 width (Rui) -->
     <dimen name="compact_button_width">38dip</dimen>
     <dimen name="compact_button_height">34dip</dimen>
 </resources>
