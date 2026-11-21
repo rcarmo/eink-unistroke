@@ -12,7 +12,7 @@ import java.util.concurrent.Executors;
 /**
  * Vendor pen ink: the tablet firmware paints the pen stroke straight onto the
  * e-ink panel while the pen moves, which an ordinary app cannot do (see
- * docs/EINK-RESEARCH.md). The keyboard still reads the stroke from Android touch
+ * docs/eink-research.md). The keyboard still reads the stroke from Android touch
  * events for recognition; firmware ink is only what the user sees.
  *
  * Opt-in, and only on devices where a known vendor interface is found:
@@ -97,6 +97,13 @@ abstract class FirmwareInk {
 
     /** Short vendor name for the setup screen. */
     abstract String name();
+
+    /**
+     * True when the keyboard should keep drawing the stroke itself under the firmware's ink.
+     * Supernote's overlay ink is erased by any screen update from ordinary apps, so only a
+     * short trail stays visible; the keyboard's own ink fills in behind it.
+     */
+    boolean keyboardAlsoDraws() { return false; }
     /** Claim the pen (if not yet claimed) and limit ink to the area. Worker thread. */
     protected abstract void configure(Area area, boolean first) throws Exception;
     /** Wipe the firmware's ink. Worker thread, only while this keyboard owns the area. */

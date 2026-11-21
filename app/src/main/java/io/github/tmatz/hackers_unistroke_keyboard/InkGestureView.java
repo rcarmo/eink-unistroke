@@ -19,8 +19,9 @@ import java.util.Locale;
  * then clear it in one refresh. The next pen-down clears it immediately.
  *
  * Where a vendor pen-ink backend is active (FirmwareInk), the tablet firmware draws
- * pen strokes itself, so this view does not draw them: it only tells the backend when
- * each stroke starts and ends. Finger strokes are always drawn here.
+ * pen strokes itself and this view tells the backend when each stroke starts and ends.
+ * On Hanvon this view does not draw pen strokes. On Supernote it draws them as well
+ * (FirmwareInk.keyboardAlsoDraws). Finger strokes are always drawn here.
  *
  * Timing-only stroke statistics (no coordinates, no shapes) are kept in memory for
  * the setup screen, to tell held-back pen input from a held-back display.
@@ -36,6 +37,7 @@ public class InkGestureView extends GestureOverlayView {
         int lateMoves;
         int screenUpdates;
         boolean firmware;
+        boolean hybrid;
         boolean stylus;
 
         String summary() {
@@ -43,6 +45,7 @@ public class InkGestureView extends GestureOverlayView {
             String verdict;
             if (moves == 0) verdict = "no pen movement reported";
             else if (lateMoves * 2 > moves) verdict = "pen moves arrived late, in a burst: the firmware is holding pen input";
+            else if (hybrid) verdict = "pen moves arrived live; the firmware drew ink under the nib and the keyboard drew the stroke behind it";
             else if (firmware && screenUpdates > 0) verdict = "the keyboard redrew during a firmware stroke, which can erase the firmware's ink";
             else if (firmware) verdict = "pen moves arrived live; the firmware drew the ink";
             else if (screenUpdates == 0) verdict = "pen moves arrived live but no screen update was drawn";
@@ -77,6 +80,8 @@ public class InkGestureView extends GestureOverlayView {
     /** Set while a vendor backend may draw pen ink; null otherwise. */
     private FirmwareInk firmware;
     private boolean firmwareStroke;
+    /** Supernote: the keyboard keeps drawing the stroke behind the firmware's ink. */
+    private boolean keyboardAlsoDraws;
 
     public InkGestureView(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -100,16 +105,16 @@ public class InkGestureView extends GestureOverlayView {
         if (held != null) { held = null; invalidate(); }
     }
     /*
-     * While the firmware draws a pen stroke, this view must not redraw. On Supernote any
-     * redraw of an ordinary app's window refreshes the panel from the app's frame, which
-     * does not contain the firmware's ink, so each pen move erased all but the last few
-     * millimetres (Rui, Nomad, 21 November 2026). Android's gesture view invalidates on every
-     * move even with its own trace hidden; those requests are dropped until pen-up.
+     * While the firmware alone draws a pen stroke (Hanvon), this view does not redraw;
+     * Android's gesture view invalidates on every move even with its trace hidden, and
+     * those requests are dropped until pen-up. Version 18 did this on Supernote too, after
+     * a Nomad showed only a short firmware trail; that was reported worse, so Supernote
+     * now keeps drawing and redrawing its own ink (keyboardAlsoDraws).
      */
     /** Redraw requests that reached Android during the current stroke (tests). */
     int strokeRedraws;
     private boolean redrawAllowed() {
-        if (firmwareStroke) return false;
+        if (firmwareStroke && !keyboardAlsoDraws) return false;
         if (tracking) strokeRedraws++;
         return true;
     }
@@ -196,8 +201,12 @@ public class InkGestureView extends GestureOverlayView {
             stroke.stylus = tool == MotionEvent.TOOL_TYPE_STYLUS;
             firmwareStroke = stroke.stylus && firmware != null && firmware.drawsStylus();
             stroke.firmware = firmwareStroke;
-            if (firmwareStroke) {
+            keyboardAlsoDraws = firmwareStroke && firmware.keyboardAlsoDraws();
+            stroke.hybrid = keyboardAlsoDraws;
+            if (firmwareStroke && !keyboardAlsoDraws) {
                 setGestureVisible(false);
+            }
+            if (firmwareStroke) {
                 firmware.strokeStarted();
             }
             // Deliver every pen move as it happens instead of once per UI frame.
@@ -226,7 +235,7 @@ public class InkGestureView extends GestureOverlayView {
         }
         boolean handled = super.dispatchTouchEvent(event);
         if (action == MotionEvent.ACTION_UP) {
-            boolean firmwareDrew = firmwareStroke;
+            boolean firmwareDrew = firmwareStroke && !keyboardAlsoDraws;
             endFirmwareStroke(INK_HOLD_MS);
             if (firmwareDrew) finished = null; // the firmware's ink is cleared after the same hold
             Stats done = stroke;

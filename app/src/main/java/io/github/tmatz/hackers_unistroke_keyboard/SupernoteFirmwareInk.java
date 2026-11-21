@@ -49,7 +49,7 @@ final class SupernoteFirmwareInk extends FirmwareInk {
     }
 
     /**
-     * The Nomad's service reports no interface name (Rui's device, 20 November 2026), so a
+     * The Nomad's service reports no interface name (device report, version 14), so a
      * missing name is accepted, as inkread does; the service itself checks the token we
      * send. A different, named interface is someone else's service and is refused.
      */
@@ -83,10 +83,17 @@ final class SupernoteFirmwareInk extends FirmwareInk {
         return null;
     }
 
-    /** Rui (21 November 2026): clear on pen-up, as on Hanvon. */
+    /** Cleared at pen-up, as on Hanvon (requested after device testing, version 16). */
     @Override protected long clearHoldMs(long keyboardHoldMs) { return 0; }
 
     @Override String name() { return "Supernote firmware pen ink"; }
+
+    /**
+     * Version 18 stopped the keyboard redrawing during firmware strokes; on the Nomad the
+     * ink trail stayed short and the result was reported worse. Draw the keyboard's own ink
+     * as well, so each panel refresh shows the stroke so far and the firmware covers the nib.
+     */
+    @Override boolean keyboardAlsoDraws() { return true; }
 
     @Override protected void configure(Area area, boolean first) throws Exception {
         if (first) {

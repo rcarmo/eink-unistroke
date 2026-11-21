@@ -42,6 +42,8 @@ public class FirmwareInkTest {
         final List<Area> areas = new ArrayList<>();
         boolean claimed;
         FakeInk() { super(Runnable::run); }
+        boolean alsoDraws;
+        @Override boolean keyboardAlsoDraws() { return alsoDraws; }
         @Override String name() { return "Fake pen ink"; }
         @Override protected void configure(Area area, boolean first) {
             ops.add(first ? "claim" : "move");
@@ -146,6 +148,25 @@ public class FirmwareInkTest {
         assertEquals("", CrashReports.last(ime));
         ime.onDestroy();
         assertEquals("release", fake.last());
+    }
+
+    @Test public void supernoteStyleBackendKeepsKeyboardInkBehindTheFirmwareInk() {
+        fake.alsoDraws = true;
+        ImeLifecycleTest.TestIme ime = harness.start();
+        harness.idle(50);
+        View decor = ime.getWindow().getWindow().getDecorView();
+        InkGestureView ink = decor.findViewById(R.id.gestures_overlay);
+        float[] c = harness.centre(ink);
+        int before = harness.writes;
+        assertFalse("keyboard ink stays visible during the firmware stroke", penStroke(decor, ink, c[0] - 60, c[1], MotionEvent.TOOL_TYPE_STYLUS));
+        assertTrue(harness.writes > before);
+        assertTrue("the keyboard redraws live, so any panel refresh shows the stroke: " + ink.strokeRedraws, ink.strokeRedraws >= 15);
+        assertTrue("finished keyboard ink is held as without firmware ink", ink.hasHeldInk());
+        harness.idle(400);
+        assertTrue("firmware ink is still cleared: " + fake.ops, fake.ops.contains("clear"));
+        InkGestureView.Stats stats = InkGestureView.lastStats();
+        assertTrue(stats.firmware && stats.hybrid);
+        assertTrue(stats.summary(), stats.summary().contains("keyboard drew the stroke behind it"));
     }
 
     @Test public void everyExitReleasesThePenAndFlushesAPendingClear() {
@@ -297,6 +318,7 @@ public class FirmwareInkTest {
             }
         };
         SupernoteFirmwareInk ink = new SupernoteFirmwareInk(service, null, Runnable::run);
+        assertTrue("Supernote: keyboard ink fills in behind the firmware trail", ink.keyboardAlsoDraws());
         ink.activate(new FirmwareInk.Area(new Rect(0, 1400, 1404, 1872), 1404, 1872, 0));
         assertEquals(Arrays.asList(
                 "0:nomad-unistroke 0 0",
@@ -341,6 +363,7 @@ public class FirmwareInkTest {
             @Override public Object newListener() { return "listener"; }
         };
         HanvonFirmwareInk ink = new HanvonFirmwareInk(vendor, 2, Runnable::run);
+        assertFalse("Hanvon: firmware ink alone", ink.keyboardAlsoDraws());
         ink.activate(new FirmwareInk.Area(new Rect(0, 1400, 1404, 1872), 1404, 1872, 0));
         assertEquals(Arrays.asList(
                 "initService[0, 0, 0, 0, L]",
@@ -368,7 +391,7 @@ public class FirmwareInkTest {
     }
 
     @Test public void supernoteServiceWithoutAnInterfaceNameIsAccepted() {
-        // Rui's Nomad: service_myservice exists but reports an empty interface name.
+        // A Nomad in the field: service_myservice exists but reports an empty interface name.
         assertTrue(SupernoteFirmwareInk.acceptsDescriptor(""));
         assertTrue(SupernoteFirmwareInk.acceptsDescriptor(null));
         assertTrue(SupernoteFirmwareInk.acceptsDescriptor("android.demo.IMyService"));
