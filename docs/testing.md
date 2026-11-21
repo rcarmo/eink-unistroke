@@ -7,7 +7,7 @@
 | Suite | Covers |
 |---|---|
 | Bun, `tests/eink-resources.test.ts` | Black-and-white, outline-only resources; no ripples, elevation, animations or grey; key and panel sizes; single input layout |
-| Bun, `tests/nomad-profile.test.ts` | Package name, version, permissions, exported components, licences and notices |
+| Bun, `tests/eink-profile.test.ts` | Package name, version, permissions, exported components, licences and notices |
 | Robolectric, API 30 | IME lifecycle and window behaviour, editor-session ownership, key delivery and release, cancellation, floating mode, tablet qualifiers, reminder, ink hold, firmware ink backends (with fake vendor services), Setup screen and legal notice |
 | Robolectric renders | Native-graphics renders of the docked, floating, reminder and Setup views, with pixel checks for colour and line placement |
 | Android lint | No errors allowed |
@@ -28,7 +28,7 @@ Local tests use Android's framework under Robolectric. They cannot reproduce ven
 | Supernote Nomad | 17 | Fast pen ink works but only a short trail stays visible; Setup sometimes opens at half height |
 | Supernote Nomad | 18 | Suppressing keyboard redraws during firmware strokes made pen ink worse. Replaced in 19 by keyboard ink behind the firmware ink |
 
-Not yet reported on any device: version 19, the Setup half-height fix from version 18, Firefox and Obsidian text delivery since version 4, rotation, sleep and wake, palm handling, and fast pen ink across app switches.
+Not yet reported on any device: versions 19 and 20, the Setup half-height fix from version 18, Firefox and Obsidian text delivery since version 4, rotation, sleep and wake, palm handling, and fast pen ink across app switches.
 
 ## Device acceptance checklist
 

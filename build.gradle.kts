@@ -9,5 +9,5 @@ tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
 allprojects {
-    layout.buildDirectory.set(file(System.getenv("NOMAD_BUILD_ROOT") + "/" + (if (project == rootProject) "root" else project.name)))
+    layout.buildDirectory.set(file(System.getenv("EINK_BUILD_ROOT") + "/" + (if (project == rootProject) "root" else project.name)))
 }

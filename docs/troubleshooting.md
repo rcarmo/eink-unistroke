@@ -22,12 +22,12 @@ With authorised ADB access, capture right after a failure, before clearing logs:
 
 ```sh
 adb logcat -d -b crash
-adb logcat -d -s NomadUnistroke:I AndroidRuntime:E
+adb logcat -d -s EinkUnistroke:I AndroidRuntime:E
 adb shell ime list -s
 adb shell settings get secure default_input_method
 ```
 
-`NomadUnistroke` lines are this keyboard's lifecycle messages. `AndroidRuntime` can include crashes from other apps, so review it before sharing. These captures distinguish a crash, an application-not-responding (ANR) error, a refused show request, a zero-height layout and the system selecting another keyboard. The keyboard never reselects itself in the background.
+`EinkUnistroke` lines are this keyboard's lifecycle messages. `AndroidRuntime` can include crashes from other apps, so review it before sharing. These captures distinguish a crash, an application-not-responding (ANR) error, a refused show request, a zero-height layout and the system selecting another keyboard. The keyboard never reselects itself in the background.
 
 ## Known issues
 

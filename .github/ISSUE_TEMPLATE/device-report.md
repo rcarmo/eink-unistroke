@@ -6,7 +6,7 @@ labels: device
 
 **Device:** (model, e.g. Supernote Nomad)
 **Android version:**
-**App version:** (bottom of Setup, e.g. 1.0-nomad.19)
+**App version:** (bottom of Setup, e.g. 1.0-eink.20)
 **Fast pen ink:** (off / on, backend shown in Setup)
 **App being typed into:**
 

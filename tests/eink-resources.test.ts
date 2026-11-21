@@ -10,7 +10,7 @@ const files = (dir: string): string[] =>
     const path = join(dir, name);
     return statSync(path).isDirectory() ? files(path) : [path];
   });
-const xml = files(res).filter((f) => f.endsWith(".xml") && !/mipmap|nomad_icon|ic_launcher/.test(f));
+const xml = files(res).filter((f) => f.endsWith(".xml") && !/mipmap|eink_icon|ic_launcher/.test(f));
 const read = (f: string) => readFileSync(f, "utf8").replace(/<!--[\s\S]*?-->/g, "");
 
 const allowed = new Set(["000", "fff", "000000", "ffffff", "ff000000", "ffffffff", "00000000", "00ffffff"]);
@@ -97,7 +97,7 @@ describe("e-ink resources", () => {
     const im = read(join(res, "layout", "input_method.xml"));
     expect(im).toContain('android:id="@+id/button_reminder"');
     expect(im).toContain("AlphabetReminderView");
-    const java = join(import.meta.dir, "..", "app", "src", "main", "java", "io", "github", "tmatz", "hackers_unistroke_keyboard");
+    const java = join(import.meta.dir, "..", "app", "src", "main", "java", "io", "github", "rcarmo", "einkunistroke");
     const ink = readFileSync(join(java, "InkGestureView.java"), "utf8");
     expect(ink).toMatch(/INK_HOLD_MS = \d+/);
     expect(ink).toContain("postDelayed(releaseHeld, INK_HOLD_MS)");

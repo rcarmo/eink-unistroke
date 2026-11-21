@@ -1,6 +1,6 @@
 # Agent notes
 
-Nomad Unistroke is a GPL-3.0 fork of https://github.com/tmatz/android-unistroke-keyboard for e-ink pen tablets. Keep upstream attribution, `LICENSE`, `NOTICE`, `third_party/hanvon-ink-sdk/` and the About notice in Setup. It is Graffiti-style; never describe it as Palm Graffiti.
+E-ink Unistroke is a GPL-3.0 fork of https://github.com/tmatz/android-unistroke-keyboard for e-ink pen tablets. Keep upstream attribution, `LICENSE`, `NOTICE`, `third_party/hanvon-ink-sdk/` and the About notice in Setup. It is Graffiti-style; never describe it as Palm Graffiti.
 
 ## Build and test
 
@@ -10,11 +10,11 @@ After deleting or renaming resources, run `make clean` before tests; stale merge
 
 ## Temporary paths
 
-Caches, build output and test scratch go under `<base>/nomad-unistroke/{cache,build,tests,logs}`. Base: `WORKSPACE_TMP_BASE`; otherwise in CI (`CI` set and not empty/`0`/`false`) `RUNNER_TEMP`, inherited `TMPDIR` or `/tmp`; otherwise writable `/workspace/tmp`, inherited `TMPDIR` or `/tmp`. The inherited `TMPDIR` is read before the Makefile exports its own. `GRADLE_USER_HOME`, `ANDROID_USER_HOME`, `ANDROID_HOME` (unless set), Gradle project cache, `NOMAD_BUILD_ROOT`, `NOMAD_TEST_MAVEN_CACHE` and the test JVM `java.io.tmpdir` follow it. Only `dist/` is written in the checkout. Never clean another project's caches.
+Caches, build output and test scratch go under `<base>/eink-unistroke/{cache,build,tests,logs}`. Base: `WORKSPACE_TMP_BASE`; otherwise in CI (`CI` set and not empty/`0`/`false`) `RUNNER_TEMP`, inherited `TMPDIR` or `/tmp`; otherwise writable `/workspace/tmp`, inherited `TMPDIR` or `/tmp`. The inherited `TMPDIR` is read before the Makefile exports its own. `GRADLE_USER_HOME`, `ANDROID_USER_HOME`, `ANDROID_HOME` (unless set), Gradle project cache, `EINK_BUILD_ROOT`, `EINK_TEST_MAVEN_CACHE` and the test JVM `java.io.tmpdir` follow it. Only `dist/` is written in the checkout. Never clean another project's caches.
 
 ## Signing
 
-The debug key lives at `$HOME/.local/share/nomad-unistroke/signing/debug.keystore` or `NOMAD_SIGNING_KEY`; never commit it or put it in disposable storage. Release signing uses the `NOMAD_RELEASE_*` variables described in `docs/development.md`.
+The debug key lives at `$HOME/.local/share/eink-unistroke/signing/debug.keystore` or `EINK_SIGNING_KEY`; never commit it or put it in disposable storage. Release signing uses the `EINK_RELEASE_*` variables described in `docs/development.md`.
 
 ## Invariants
 

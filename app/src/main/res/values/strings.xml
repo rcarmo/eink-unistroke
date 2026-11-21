@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Nomad Unistroke</string>
-    <string name="ime_name">Nomad Unistroke</string>
+    <string name="app_name">E-ink Unistroke</string>
+    <string name="ime_name">E-ink Unistroke</string>
     <string name="default_notification_channel">defaul channel</string>
     <string name="open_input_method">Open input method</string>
-    <string name="setup_title">Nomad Unistroke</string>
+    <string name="setup_title">E-ink Unistroke</string>
     <string name="setup_instructions">Keep your stock keyboard enabled as a fallback. Test in the box below rather than in a real note.</string>
     <string name="setup_checking">Checking keyboard status…</string>
     <string name="setup_enable">Enable keyboard</string>
@@ -19,7 +19,7 @@
     <string name="setup_step_setup">Set up</string>
     <string name="setup_ink_heading">Pen ink</string>
     <string name="setup_ink_timing">Last stroke and pen ink status (timing only, kept in memory)</string>
-    <string name="setup_about">Nomad Unistroke %1$s. Based on Unistroke Keyboard, © 2018–2024 MATSUDA Takashi; changes © 2026 Rui Carmo. Free software under the GNU General Public License version 3, with NO WARRANTY. Includes code adapted from the Hanvon Ink SDK, © 2026 Hanvon Ink SDK contributors, Apache License 2.0; not affiliated with Hanvon, Penstar or Ratta. Source and licences: https://github.com/rcarmo/nomad-unistroke</string>
+    <string name="setup_about">E-ink Unistroke %1$s. Based on Unistroke Keyboard, © 2018–2024 MATSUDA Takashi; changes © 2026 Rui Carmo. Free software under the GNU General Public License version 3, with NO WARRANTY. Includes code adapted from the Hanvon Ink SDK, © 2026 Hanvon Ink SDK contributors, Apache License 2.0; not affiliated with Hanvon, Penstar or Ratta. Source and licences: https://github.com/rcarmo/eink-unistroke</string>
     <string name="setup_details_show">Show diagnostics</string>
     <string name="setup_details_hide">Hide diagnostics</string>
     <string name="setup_ink_none">No stroke yet.</string>
@@ -36,7 +36,7 @@
     <string name="setup_picker_notice">If no picker appeared, enable the keyboard first.</string>
     <string name="setup_picker_unavailable">The tablet did not open the keyboard picker. See ADB fallback under Diagnostics.</string>
     <string name="setup_diagnostics_label">Recent keyboard events (no typed text or strokes)</string>
-    <string name="ime_failure">Nomad Unistroke hit an internal error and stopped this panel instead of crashing. Tap here to switch keyboard, then open the Nomad Unistroke app to copy the error report.</string>
+    <string name="ime_failure">E-ink Unistroke hit an internal error and stopped this panel instead of crashing. Tap here to switch keyboard, then open the E-ink Unistroke app to copy the error report.</string>
     <string name="setup_crash_label">Last error (no typed text or strokes; review before sharing)</string>
     <string name="setup_crash_none">No error recorded.</string>
     <string name="setup_crash_copy">Copy error report</string>

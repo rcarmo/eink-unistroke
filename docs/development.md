@@ -19,7 +19,7 @@ make check    # Bun tests, Robolectric tests, lint, debug APK, instrumentation A
 
 ## Build paths
 
-The Makefile keeps caches and build output outside the checkout, under `<base>/nomad-unistroke/`:
+The Makefile keeps caches and build output outside the checkout, under `<base>/eink-unistroke/`:
 
 | Base | When |
 |---|---|
@@ -33,16 +33,16 @@ After deleting or renaming resources, run `make clean` before testing: stale mer
 
 ## Signing
 
-Debug builds are signed with the key at `$HOME/.local/share/nomad-unistroke/signing/debug.keystore`, or `NOMAD_SIGNING_KEY` if set. Keep it outside the checkout and outside the build directories: Android installs an update over an existing copy only if both are signed with the same key.
+Debug builds are signed with the key at `$HOME/.local/share/eink-unistroke/signing/debug.keystore`, or `EINK_SIGNING_KEY` if set. Keep it outside the checkout and outside the build directories: Android installs an update over an existing copy only if both are signed with the same key.
 
 `make release` builds an unshrunk release APK. It is signed when all of these are set, and left unsigned otherwise:
 
 | Variable | Value |
 |---|---|
-| `NOMAD_RELEASE_KEYSTORE` | path to the keystore |
-| `NOMAD_RELEASE_KEYSTORE_PASSWORD` | keystore password |
-| `NOMAD_RELEASE_KEY_ALIAS` | key alias |
-| `NOMAD_RELEASE_KEY_PASSWORD` | key password |
+| `EINK_RELEASE_KEYSTORE` | path to the keystore |
+| `EINK_RELEASE_KEYSTORE_PASSWORD` | keystore password |
+| `EINK_RELEASE_KEY_ALIAS` | key alias |
+| `EINK_RELEASE_KEY_PASSWORD` | key password |
 
 `make dist` copies a versioned debug APK and a `git archive` source tarball to `dist/` and writes SHA-256 checksums.
 
@@ -65,7 +65,7 @@ The test restores the previous keyboard when it finishes. If it is interrupted, 
 
 ## Source layout
 
-All code is in `app/src/main/java/io/github/tmatz/hackers_unistroke_keyboard/`; the Java package keeps upstream's name.
+All code is in `app/src/main/java/io/github/rcarmo/einkunistroke/`.
 
 | File | Purpose |
 |---|---|
@@ -76,7 +76,7 @@ All code is in `app/src/main/java/io/github/tmatz/hackers_unistroke_keyboard/`; 
 | `FloatingKeyboardLayout` | Floating panel position and touchable region |
 | `FirmwareInk`, `SupernoteFirmwareInk`, `HanvonFirmwareInk` | Fast pen ink backends |
 | `SetupActivity` | Setup screen and diagnostics |
-| `ImeDiagnostics`, `CrashReports`, `NomadApplication` | Privacy-safe lifecycle log and error reports |
+| `ImeDiagnostics`, `CrashReports`, `EinkApplication` | Privacy-safe lifecycle log and error reports |
 
 ## Rules for changes
 

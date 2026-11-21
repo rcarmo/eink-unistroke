@@ -2,7 +2,7 @@
 <!-- Docked: the panel fills the bottom of the IME window. Floating: the root
      takes the whole IME window (transparent, not touchable) and the panel is
      placed and dragged within it; see FloatingKeyboardLayout and onComputeInsets. -->
-<io.github.tmatz.hackers_unistroke_keyboard.FloatingKeyboardLayout
+<io.github.rcarmo.einkunistroke.FloatingKeyboardLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/keyboard_root"
     android:layout_height="wrap_content"
@@ -27,7 +27,7 @@
                 android:id="@+id/button_float"
                 android:text="@string/float_keyboard"
                 android:contentDescription="@string/float_keyboard_description"
-                style="@style/NomadKey"
+                style="@style/EinkKey"
                 android:background="@drawable/key"
                 android:layout_height="match_parent"
                 android:layout_width="@dimen/handle_button_width"
@@ -37,7 +37,7 @@
                 android:id="@+id/button_reminder"
                 android:text="@string/reminder_button"
                 android:contentDescription="@string/reminder_button_description"
-                style="@style/NomadKey"
+                style="@style/EinkKey"
                 android:background="@drawable/key"
                 android:layout_height="match_parent"
                 android:layout_width="@dimen/handle_button_width"
@@ -47,7 +47,7 @@
                 android:id="@+id/button_switch"
                 android:text="@string/switch_keyboard"
                 android:contentDescription="@string/switch_keyboard_description"
-                style="@style/NomadKey"
+                style="@style/EinkKey"
                 android:background="@drawable/key"
                 android:layout_height="match_parent"
                 android:layout_width="@dimen/handle_button_width"
@@ -68,7 +68,7 @@
                 android:id="@+id/button_hide"
                 android:text="@string/hide_keyboard"
                 android:contentDescription="@string/hide_keyboard_description"
-                style="@style/NomadKey"
+                style="@style/EinkKey"
                 android:background="@drawable/key"
                 android:layout_height="match_parent"
                 android:layout_width="@dimen/handle_button_width"
@@ -76,7 +76,7 @@
 
         </LinearLayout>
 
-        <io.github.tmatz.hackers_unistroke_keyboard.AlphabetReminderView
+        <io.github.rcarmo.einkunistroke.AlphabetReminderView
             android:id="@+id/reminder"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -103,7 +103,7 @@
                     android:id="@+id/button_ctrl"
                     android:text="CTRL"
                     android:tag="ctrl_left"
-                    style="@style/NomadKey"
+                    style="@style/EinkKey"
                     android:layout_weight="1.0"
                     android:layout_height="@dimen/button_height"
                     android:layout_width="@dimen/button_width"
@@ -115,7 +115,7 @@
                     android:id="@+id/button_shift"
                     android:text="SHIFT"
                     android:tag="shift_left"
-                    style="@style/NomadKey"
+                    style="@style/EinkKey"
                     android:layout_weight="1.0"
                     android:layout_height="@dimen/button_height"
                     android:layout_width="@dimen/button_width"
@@ -127,7 +127,7 @@
                     android:id="@+id/button_alt"
                     android:text="ALT"
                     android:tag="alt_left"
-                    style="@style/NomadKey"
+                    style="@style/EinkKey"
                     android:layout_height="@dimen/button_height"
                     android:layout_width="@dimen/button_width"
                     android:textScaleX="0.8"
@@ -150,7 +150,7 @@
                     android:divider="@drawable/divider_v"
                     android:id="@+id/gesture_area">
 
-                    <io.github.tmatz.hackers_unistroke_keyboard.InkGestureView
+                    <io.github.rcarmo.einkunistroke.InkGestureView
                         android:id="@+id/gestures_overlay"
                         android:contentDescription="@string/ink_alphabet"
                         android:layout_width="0dip"
@@ -170,9 +170,9 @@
                             android:textColor="#FF000000"
                             android:padding="10dp"/>
 
-                    </io.github.tmatz.hackers_unistroke_keyboard.InkGestureView>
+                    </io.github.rcarmo.einkunistroke.InkGestureView>
 
-                    <io.github.tmatz.hackers_unistroke_keyboard.InkGestureView
+                    <io.github.rcarmo.einkunistroke.InkGestureView
                         android:id="@+id/gestures_overlay_num"
                         android:contentDescription="@string/ink_numbers"
                         android:layout_width="0dip"
@@ -192,7 +192,7 @@
                             android:textColor="#FF000000"
                             android:padding="10dp"/>
 
-                    </io.github.tmatz.hackers_unistroke_keyboard.InkGestureView>
+                    </io.github.rcarmo.einkunistroke.InkGestureView>
 
                 </LinearLayout>
 
@@ -212,7 +212,7 @@
                     android:id="@+id/button_del"
                     android:text="BS"
                     android:tag="del"
-                    style="@style/NomadKey"
+                    style="@style/EinkKey"
                     android:layout_weight="1.0"
                     android:layout_height="@dimen/button_height"
                     android:layout_width="@dimen/button_width"
@@ -224,7 +224,7 @@
                     android:id="@+id/button_enter"
                     android:text="RET"
                     android:tag="enter"
-                    style="@style/NomadKey"
+                    style="@style/EinkKey"
                     android:layout_weight="1.0"
                     android:layout_height="@dimen/button_height"
                     android:layout_width="@dimen/button_width"
@@ -235,7 +235,7 @@
                 <Button
                     android:id="@+id/button_key"
                     android:text="KEY"
-                    style="@style/NomadKey"
+                    style="@style/EinkKey"
                     android:layout_height="@dimen/button_height"
                     android:layout_width="@dimen/button_width"
                     android:textScaleX="0.8"
@@ -249,4 +249,4 @@
 
     </LinearLayout>
 
-</io.github.tmatz.hackers_unistroke_keyboard.FloatingKeyboardLayout>
+</io.github.rcarmo.einkunistroke.FloatingKeyboardLayout>

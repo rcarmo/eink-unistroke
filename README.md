@@ -1,6 +1,6 @@
-# Nomad Unistroke
+# E-ink Unistroke
 
-Nomad Unistroke is a Graffiti-style handwriting keyboard for Android e-ink tablets. You write one letter at a time with a pen or finger, and the keyboard types it into any app. It is a fork of [Unistroke Keyboard](https://github.com/tmatz/android-unistroke-keyboard) by MATSUDA Takashi, adapted for the Supernote Nomad and other monochrome pen tablets.
+E-ink Unistroke is a Graffiti-style handwriting keyboard for Android e-ink tablets. You write one letter at a time with a pen or finger, and the keyboard types it into any app. It is a fork of [Unistroke Keyboard](https://github.com/tmatz/android-unistroke-keyboard) by MATSUDA Takashi, adapted for the Supernote Nomad and other monochrome pen tablets.
 
 <img alt="Docked keyboard" src="docs/images/docked.png" width="600">
 
@@ -20,11 +20,11 @@ It uses the upstream unistroke alphabet. It is not Palm's Graffiti and contains 
 
 ## Install
 
-Download the APK from [Releases](../../releases), install it, then open **Nomad Unistroke** from the app list:
+Download the APK from [Releases](../../releases), install it, then open **E-ink Unistroke** from the app list:
 
 1. Keep your existing keyboard enabled as a fallback.
-2. Tap **Enable keyboard** and turn on Nomad Unistroke in Android settings.
-3. Return and tap **Choose keyboard**, then select Nomad Unistroke.
+2. Tap **Enable keyboard** and turn on E-ink Unistroke in Android settings.
+3. Return and tap **Choose keyboard**, then select E-ink Unistroke.
 4. Write in the **Try it** box.
 
 Some e-ink firmware hides these settings screens. [Installation](docs/install.md) has the ADB fallback.

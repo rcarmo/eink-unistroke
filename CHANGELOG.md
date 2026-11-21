@@ -1,32 +1,36 @@
 # Changelog
 
-Versions are numbered `1.0-nomad.N`; `versionCode` is `N`. All versions use the package `io.github.tmatz.hackers_unistroke_keyboard.nomad`. Device reports below come from the Supernote Nomad, a Hanvon-based tablet and a Rockchip M10C tablet; everything else was tested locally with Robolectric and Android lint. See [testing status](docs/testing.md).
+Version N has `versionCode` N. Versions 1–19 were named `1.0-nomad.N` (application ID `io.github.tmatz.hackers_unistroke_keyboard.nomad`); from version 20 they are `1.0-eink.N` (`io.github.rcarmo.einkunistroke`). Device reports below come from the Supernote Nomad, a Hanvon-based tablet and a Rockchip M10C tablet; everything else was tested locally with Robolectric and Android lint. See [testing status](docs/testing.md).
 
-## 1.0-nomad.19
+## Version 20
+
+- Renamed **E-ink Unistroke**, with application ID and Java package `io.github.rcarmo.einkunistroke` and version names `1.0-eink.N`, replacing upstream's namespace and the Nomad-specific name. Android treats it as a different app: uninstall versions 1–19 (`io.github.tmatz.hackers_unistroke_keyboard.nomad`), then enable and select the keyboard again. Settings such as floating position and fast pen ink start from defaults. Log tag `EinkUnistroke`; build variables `EINK_*`; debug key path `~/.local/share/eink-unistroke/signing/debug.keystore`.
+
+## Version 19
 
 - Supernote: the version 18 change made fast pen ink worse on the Nomad. With Supernote firmware ink on, the keyboard now also draws the stroke itself and redraws normally, so each panel refresh shows the stroke so far while the firmware draws the newest ink under the nib. Hanvon is unchanged. Not yet tested on a device.
 - Setup shows the version, copyright, GPL no-warranty notice, Hanvon Ink SDK notice and source link.
 - Release builds are no longer shrunk with R8, and are signed when the `NOMAD_RELEASE_*` variables are set.
 - Public README, documentation, CI workflow, `make sdk`, `make doctor`, `make release` and `make dist`.
 
-## 1.0-nomad.18: full Supernote strokes, Setup window size
+## Version 18: full Supernote strokes, Setup window size
 
 - On the Nomad, fast pen ink showed only a short trail behind the nib. Any redraw of an ordinary app's window refreshes the panel from the app's frame, which does not contain the firmware ink. Android's gesture view requested a redraw on every pen move (19 in the test stroke). The writing area now makes no redraw requests during a firmware stroke and redraws once at pen-up. Hanvon draws on its own layer and was not affected. Stroke diagnostics count redraws during firmware strokes. A blinking cursor in the target app can still cause refreshes.
 - Setup sometimes opened at half height on the Nomad. Not reproduced locally. Setup now requests a full-screen window, redraws the whole window once when first shown, and logs window, content, display and keyboard-inset sizes under **Show diagnostics → Recent keyboard events**.
 
-## 1.0-nomad.17: narrower floating keyboard
+## Version 17: narrower floating keyboard
 
 The floating panel is 20% narrower: up to 256 dp (294 dp on tablets), down from 320/368 dp. Keys, bar and labels keep their size; the writing areas take the reduction. Docked size is unchanged.
 
-## 1.0-nomad.16: Supernote ink clears at pen-up
+## Version 16: Supernote ink clears at pen-up
 
 Supernote firmware ink is wiped at pen-up, as on Hanvon. The 300 ms hold applies only to ink the keyboard draws itself.
 
-## 1.0-nomad.15: Hanvon ink clears at pen-up
+## Version 15: Hanvon ink clears at pen-up
 
 After a brief report that fast pen ink works on a Hanvon tablet, the Hanvon backend wipes the ink at pen-up instead of after 300 ms.
 
-## 1.0-nomad.14: Supernote service with no interface name
+## Version 14: Supernote service with no interface name
 
 A Nomad reported live pen moves (maximum delay 10 ms) and `Supernote service service_myservice has unexpected interface`: the service reports an empty interface name, which version 13 refused.
 
@@ -34,19 +38,19 @@ A Nomad reported live pen moves (maximum delay 10 ms) and `Supernote service ser
 - A call the service rejects, or answers with an Android exception, turns fast ink off; the keyboard then draws pen ink itself.
 - Diagnostics quote the reported interface name.
 
-## 1.0-nomad.13: fast pen ink, shorter Setup
+## Version 13: fast pen ink, shorter Setup
 
 - **Fast pen ink** (Setup → Pen ink; experimental, off by default), shown only when a known vendor pen interface is present: the Supernote HandWrite service, or the Hanvon/Penstar `hvpen` service (adapted from the Apache-2.0 Hanvon Ink SDK). See [pen ink](docs/pen-ink.md).
 - Direct-surface ink (version 11) removed: the panel does not show surface posts from an ordinary app either.
 - Setup shows one status line, then Set up, Try it and Pen ink. Diagnostics moved under **Show diagnostics**.
 
-## 1.0-nomad.12: keyboard switch, shorter ink hold
+## Version 12: keyboard switch, shorter ink hold
 
 - **KBD** in the bar opens Android's keyboard picker; holding it returns to the previous keyboard.
 - A finished stroke stays on screen for 300 ms instead of 700 ms.
 - Direct-surface ink no longer makes the keyboard fill the screen.
 
-## 1.0-nomad.11: pen-ink timing diagnostics
+## Version 11: pen-ink timing diagnostics
 
 On the Nomad, ink appeared only after the pen lifted, although the keyboard draws during the stroke locally.
 
@@ -54,34 +58,34 @@ On the Nomad, ink appeared only after the pen lifted, although the keyboard draw
 - Pen moves are requested unbuffered.
 - Experimental direct-surface ink (removed in version 13).
 
-## 1.0-nomad.10: symbols in the reminder
+## Version 10: symbols in the reminder
 
 The reminder has a symbols page with the 36 special-character strokes. It appears automatically in special-character mode. The reminder button cycles ABC → #!? → hidden and remembers the choice.
 
-## 1.0-nomad.9: smaller floating, stroke reminder, steadier ink
+## Version 9: smaller floating, stroke reminder, steadier ink
 
 - Floating panel at 80% of the version 8 size.
 - The **ABC** reminder strip draws a–z, 0–9 and the editing strokes from the recogniser's own templates, with an open circle at each stroke start.
 - A finished stroke, including its last segment, stays visible briefly before being cleared in one update, so the e-ink panel has time to show it.
 
-## 1.0-nomad.8: compact floating, single lines
+## Version 8: compact floating, single lines
 
 One rounded outer frame with shared 1 dp dividers. SHIFT/CTRL/ALT use rounded outlines (thick for on, double for locked). Compact floating panel with smaller keys and bar.
 
-## 1.0-nomad.7: e-ink styling and floating keyboard
+## Version 7: e-ink styling and floating keyboard
 
 - Black and white, outlines only: no grey or filled states, ripples, shadows, press or IME animations, background dim, scrollbar or overscroll glow. Plain text arrows instead of colour emoji.
 - Handle bar with **FLOAT**, a **═══** drag grip, and **HIDE**. The floating panel leaves the app underneath at full size and usable. Position and mode are remembered.
 
-## 1.0-nomad.6: tablet crash fix
+## Version 6: tablet crash fix
 
 An error report from the M10C tablet (Android 14) identified the version 4 crash: on screens at least 600 dp wide, a stale upstream `layout-sw600dp/input_method.xml` declared a plain `GestureOverlayView`, and inflating the keyboard failed with `ClassCastException`. The same layout explained the inverted panels seen in version 2. The tablet layout was removed; regressions run the window-touch scenarios at tablet qualifiers and reject any layout variant with a plain `GestureOverlayView` or black panel.
 
-## 1.0-nomad.5: crash containment and error reports
+## Version 5: crash containment and error reports
 
 IME callbacks, view creation, touch listeners, recognition and timers catch internal exceptions and stop the panel instead of the process. A failed input view shows a message that opens the keyboard picker. An uncaught-exception handler stores an error report; Setup shows the three most recent with **Copy** and **Clear**. Reports contain version, device, exception types, messages (120 characters) and code locations, never editor text or strokes.
 
-## 1.0-nomad.1 to 1.0-nomad.4: initial adaptation
+## Versions 1 to 4: initial adaptation
 
 - Separate package, so it installs alongside upstream.
 - White writing panels, black ink and text, monochrome buttons, 52 × 48 dp keys. Android force-dark disabled.

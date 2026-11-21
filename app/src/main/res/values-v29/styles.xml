@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="NomadSetupTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+    <style name="EinkSetupTheme" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">#FFFFFF</item>
         <item name="android:colorBackground">#FFFFFF</item>
         <item name="android:textColorPrimary">#000000</item>
@@ -8,7 +8,7 @@
         <item name="android:colorAccent">#000000</item>
         <item name="android:forceDarkAllowed">false</item>
     </style>
-    <style name="NomadImeTheme" parent="android:style/Theme.InputMethod">
+    <style name="EinkImeTheme" parent="android:style/Theme.InputMethod">
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowIsFloating">true</item>
         <item name="android:windowIsTranslucent">true</item>
@@ -22,7 +22,7 @@
         <item name="android:forceDarkAllowed">false</item>
     </style>
     <!-- Outline-only key: white face, black outline/text, no elevation, shadow or press animation. -->
-    <style name="NomadKey" parent="android:style/Widget.Button.Small">
+    <style name="EinkKey" parent="android:style/Widget.Button.Small">
         <item name="android:background">@drawable/button</item>
         <item name="android:textColor">#FF000000</item>
         <item name="android:stateListAnimator">@null</item>
