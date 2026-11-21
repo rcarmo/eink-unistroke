@@ -124,6 +124,8 @@ public class FirmwareInkTest {
         assertTrue(ink.isGestureVisible());
         assertFalse("no keyboard-drawn trace on top of the firmware ink", ink.hasHeldInk());
         assertTrue(InkGestureView.lastStats().firmware);
+        assertEquals("no keyboard redraw during a firmware stroke (it erases Supernote ink)", 0, ink.strokeRedraws);
+        assertEquals(0, InkGestureView.lastStats().screenUpdates);
         assertTrue(InkGestureView.lastStats().summary().contains("firmware drew the ink"));
         assertEquals("not cleared before the hold", "claim", fake.last());
         harness.idle(InkGestureView.INK_HOLD_MS + 20);
@@ -140,6 +142,7 @@ public class FirmwareInkTest {
         assertFalse(penStroke(decor, ink, c[0] - 60, c[1], MotionEvent.TOOL_TYPE_FINGER));
         assertTrue(ink.hasHeldInk());
         assertFalse(InkGestureView.lastStats().firmware);
+        assertTrue("the keyboard still redraws finger ink live: " + ink.strokeRedraws, ink.strokeRedraws >= 15);
         assertEquals("", CrashReports.last(ime));
         ime.onDestroy();
         assertEquals("release", fake.last());

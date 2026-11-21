@@ -43,6 +43,7 @@ public class InkGestureView extends GestureOverlayView {
             String verdict;
             if (moves == 0) verdict = "no pen movement reported";
             else if (lateMoves * 2 > moves) verdict = "pen moves arrived late, in a burst: the firmware is holding pen input";
+            else if (firmware && screenUpdates > 0) verdict = "the keyboard redrew during a firmware stroke, which can erase the firmware's ink";
             else if (firmware) verdict = "pen moves arrived live; the firmware drew the ink";
             else if (screenUpdates == 0) verdict = "pen moves arrived live but no screen update was drawn";
             else verdict = "pen moves arrived live and the keyboard drew while the pen was down";
@@ -98,9 +99,38 @@ public class InkGestureView extends GestureOverlayView {
         removeCallbacks(releaseHeld);
         if (held != null) { held = null; invalidate(); }
     }
+    /*
+     * While the firmware draws a pen stroke, this view must not redraw. On Supernote any
+     * redraw of an ordinary app's window refreshes the panel from the app's frame, which
+     * does not contain the firmware's ink, so each pen move erased all but the last few
+     * millimetres (Rui, Nomad, 21 November 2026). Android's gesture view invalidates on every
+     * move even with its own trace hidden; those requests are dropped until pen-up.
+     */
+    /** Redraw requests that reached Android during the current stroke (tests). */
+    int strokeRedraws;
+    private boolean redrawAllowed() {
+        if (firmwareStroke) return false;
+        if (tracking) strokeRedraws++;
+        return true;
+    }
+    @Override public void invalidate() {
+        if (redrawAllowed()) super.invalidate();
+    }
+    @SuppressWarnings("deprecation")
+    @Override public void invalidate(android.graphics.Rect dirty) {
+        if (redrawAllowed()) super.invalidate(dirty);
+    }
+    @SuppressWarnings("deprecation")
+    @Override public void invalidate(int l, int t, int r, int b) {
+        if (redrawAllowed()) super.invalidate(l, t, r, b);
+    }
+    @Override public void postInvalidateOnAnimation() {
+        if (redrawAllowed()) super.postInvalidateOnAnimation();
+    }
+
     @Override public void draw(Canvas canvas) {
         super.draw(canvas);
-        if (tracking && stroke != null && !firmwareStroke) stroke.screenUpdates++;
+        if (tracking && stroke != null) stroke.screenUpdates++;
         if (held != null) {
             heldPaint.setColor(getGestureColor());
             heldPaint.setStrokeWidth(getGestureStrokeWidth());
@@ -137,6 +167,7 @@ public class InkGestureView extends GestureOverlayView {
         firmwareStroke = false;
         setGestureVisible(true);
         if (firmware != null) firmware.strokeEnded(holdMs);
+        super.invalidate(); // catch up once, at pen-up, when the firmware ink is cleared anyway
     }
     @Override public boolean dispatchTouchEvent(MotionEvent event) {
         try {
@@ -159,6 +190,7 @@ public class InkGestureView extends GestureOverlayView {
                     && tool != MotionEvent.TOOL_TYPE_UNKNOWN) return true;
             pointerId = event.getPointerId(0);
             tracking = true;
+            strokeRedraws = 0;
             suppressHold = false;
             stroke = new Stats();
             stroke.stylus = tool == MotionEvent.TOOL_TYPE_STYLUS;

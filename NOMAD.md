@@ -1,6 +1,28 @@
-# Nomad Unistroke 1.0-nomad.17
+# Nomad Unistroke 1.0-nomad.18
 
 Experimental Supernote Nomad adaptation of [Unistroke Keyboard](https://github.com/tmatz/android-unistroke-keyboard), licensed GPL-3.0. This uses upstream unistroke templates; it is not Palm's proprietary Graffiti implementation.
+
+## Version 18: full Supernote strokes, setup window size
+
+Rui (Nomad, 21 November 2026): fast pen ink works, but only a short trail follows
+the nib instead of the whole stroke staying until pen-up; and the first time setup
+opens it takes only half the screen.
+
+- **Short trail.** On Supernote, any redraw of an ordinary app's window refreshes the
+  panel from the app's frame, which does not include the firmware's ink (inkread
+  documents that sideloaded apps get full-screen updates only). Android's gesture
+  view asked for a redraw on every pen move even with the keyboard's own trace
+  hidden: 19 requests in the test stroke, each erasing the ink drawn so far. The
+  writing area now makes no redraw requests during a firmware stroke and catches up
+  once at pen-up, when the firmware ink is cleared anyway. Hanvon draws on its own
+  layer, so it was not affected. Stroke diagnostics now count redraws during
+  firmware strokes too and say so if any happen.
+  An editor's blinking cursor in the app being typed into may still trigger
+  refreshes; the keyboard cannot stop that.
+- **Half-height setup.** Not reproduced locally. Setup now asks for a full-screen
+  window explicitly, redraws the whole window once when it is first shown (in case
+  the first e-ink refresh was partial), and records window, content and display
+  sizes and the keyboard inset in Show diagnostics → Recent keyboard events.
 
 ## Version 17: narrower floating keyboard
 
@@ -225,7 +247,7 @@ Android's normal rendering path is used unless fast pen ink is turned on (versio
 3. Open **Nomad Unistroke** in the device app list. Tap **Enable keyboard**, enable Nomad Unistroke in Android settings, return, then tap **Choose keyboard**.
 4. Select Nomad Unistroke and tap the test field. Status shows whether Android reports the keyboard as registered, enabled and selected. It refreshes when you return to setup; after dismissing the picker, use **Refresh** under **Show diagnostics**.
 
-This update uses the same package and signing key as versions 1–16 and should install over them; uninstalling is not required. Minimum Android version is now API 21 (Nomad uses Android 11). Rui confirmed version 2 can run on Nomad, but reported inverted colours, missing keyboard in Obsidian, and a blank keyboard followed by stock-keyboard fallback in Firefox. Those failures have not been reproduced on hardware here. Version 4 crashed on tablets because of a stale tablet layout; version 6 fixes that and requires device verification. Firmware may hide the app entry, settings or picker. With authorised ADB, launch setup using `adb shell am start -n io.github.tmatz.hackers_unistroke_keyboard.nomad/io.github.tmatz.hackers_unistroke_keyboard.SetupActivity`. Inspect `adb shell ime list -s` and enable/select the component below only if it appears. Setup also displays these commands and handles missing or blocked settings screens.
+This update uses the same package and signing key as versions 1–17 and should install over them; uninstalling is not required. Minimum Android version is now API 21 (Nomad uses Android 11). Rui confirmed version 2 can run on Nomad, but reported inverted colours, missing keyboard in Obsidian, and a blank keyboard followed by stock-keyboard fallback in Firefox. Those failures have not been reproduced on hardware here. Version 4 crashed on tablets because of a stale tablet layout; version 6 fixes that and requires device verification. Firmware may hide the app entry, settings or picker. With authorised ADB, launch setup using `adb shell am start -n io.github.tmatz.hackers_unistroke_keyboard.nomad/io.github.tmatz.hackers_unistroke_keyboard.SetupActivity`. Inspect `adb shell ime list -s` and enable/select the component below only if it appears. Setup also displays these commands and handles missing or blocked settings screens.
 
 ```sh
 adb shell ime enable io.github.tmatz.hackers_unistroke_keyboard.nomad/io.github.tmatz.hackers_unistroke_keyboard.GestureInputMethod

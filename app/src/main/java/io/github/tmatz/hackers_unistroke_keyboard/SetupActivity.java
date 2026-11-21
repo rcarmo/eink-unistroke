@@ -48,6 +48,9 @@ public class SetupActivity extends Activity {
         scroll.setFillViewport(true);
         scroll.addView(content);
         setContentView(scroll);
+        // Some firmware has opened setup at part of the screen height (Nomad, first open).
+        getWindow().setLayout(-1, -1);
+        recordWindowSize(scroll);
 
         TextView title = text(content, R.string.setup_title);
         title.setTextSize(25);
@@ -114,6 +117,42 @@ public class SetupActivity extends Activity {
         // Leave the test field unfocused until tapped, so setup controls stay visible.
         content.setFocusableInTouchMode(true);
         content.requestFocus();
+    }
+
+    private String lastWindowSize;
+    private boolean refreshedOnFocus;
+
+    /** Record window vs display size in the lifecycle log (sizes only), when it changes. */
+    private void recordWindowSize(View view) {
+        view.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
+            try {
+                View decor = getWindow().getDecorView();
+                android.util.DisplayMetrics display = getResources().getDisplayMetrics();
+                int ime = 0;
+                if (android.os.Build.VERSION.SDK_INT >= 30 && decor.getRootWindowInsets() != null) {
+                    ime = decor.getRootWindowInsets().getInsets(android.view.WindowInsets.Type.ime()).bottom;
+                }
+                String size = "setup window " + decor.getWidth() + "x" + decor.getHeight()
+                        + ", content " + view.getWidth() + "x" + view.getHeight()
+                        + ", display " + display.widthPixels + "x" + display.heightPixels
+                        + ", keyboard inset " + ime;
+                if (!size.equals(lastWindowSize)) {
+                    lastWindowSize = size;
+                    ImeDiagnostics.record(this, size);
+                }
+            } catch (Throwable ignored) { }
+        });
+    }
+
+    /** E-ink: redraw the whole window once it is shown, in case the first refresh was partial. */
+    @Override public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus && !refreshedOnFocus) {
+            refreshedOnFocus = true;
+            View decor = getWindow().getDecorView();
+            decor.requestLayout();
+            decor.invalidate();
+        }
     }
 
     private void toggleDetails() {

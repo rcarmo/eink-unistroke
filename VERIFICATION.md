@@ -1,4 +1,26 @@
-# Version 1.0-nomad.17 verification
+# Version 1.0-nomad.18 verification
+
+21 November 2026, after Rui's Nomad report: firmware ink shows only a short trail
+behind the nib, and setup first opens at half the screen. Local results only.
+
+Command: `WORKSPACE_TMP_BASE=/tmp make clean && WORKSPACE_TMP_BASE=/tmp make check`
+(exit 0). Log: `/workspace/tmp/nomad-unistroke/logs/v18-check.log`. 17 Bun tests,
+68 Robolectric API 30 tests (0 failures), lint 0 errors / 60 warnings.
+
+- `FirmwareInkTest.penInkIsClaimedForTheWritingAreaAndClearedAfterTheHold` now
+  asserts no redraw requests reach Android during a firmware pen stroke and at
+  least one per move for a finger stroke. With the suppression disabled it fails:
+  19 redraw requests during the 15-move firmware stroke. With it, 0.
+- `SetupScreenTest.setupFillsTheScreenAndLogsItsWindowSize`: window layout is
+  match-parent in both directions; the lifecycle log records window/display
+  sizes; the focus redraw runs once without an error report.
+
+Not verified: that the Nomad now keeps the whole stroke on screen (cursor blink in
+the target app may still refresh the panel), and the cause of the half-height
+setup window. The new size line in diagnostics should tell a resized window from
+an incomplete e-ink refresh.
+
+# Version 1.0-nomad.17 verification (previous)
 
 21 November 2026, after Rui asked for the floating keyboard to be 20% narrower.
 Local results only.

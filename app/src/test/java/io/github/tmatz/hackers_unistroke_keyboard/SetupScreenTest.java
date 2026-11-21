@@ -70,4 +70,17 @@ public class SetupScreenTest {
         clear.performClick();
         assertEquals(View.GONE, section.getVisibility());
     }
+
+    @Test public void setupFillsTheScreenAndLogsItsWindowSize() {
+        SetupActivity setup = open();
+        android.view.WindowManager.LayoutParams lp = setup.getWindow().getAttributes();
+        assertEquals(android.view.ViewGroup.LayoutParams.MATCH_PARENT, lp.width);
+        assertEquals(android.view.ViewGroup.LayoutParams.MATCH_PARENT, lp.height);
+        String log = ImeDiagnostics.recent(setup);
+        assertTrue(log, log.contains("setup window "));
+        assertTrue(log, log.contains(", display "));
+        setup.onWindowFocusChanged(true);
+        setup.onWindowFocusChanged(true);
+        assertEquals("", CrashReports.last(setup));
+    }
 }
