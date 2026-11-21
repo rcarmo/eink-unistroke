@@ -83,6 +83,9 @@ final class SupernoteFirmwareInk extends FirmwareInk {
         return null;
     }
 
+    /** Rui (21 November 2026): clear on pen-up, as on Hanvon. */
+    @Override protected long clearHoldMs(long keyboardHoldMs) { return 0; }
+
     @Override String name() { return "Supernote firmware pen ink"; }
 
     @Override protected void configure(Area area, boolean first) throws Exception {

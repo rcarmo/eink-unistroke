@@ -301,9 +301,8 @@ public class FirmwareInkTest {
                 "1:nomad-unistroke 1 0 0 1404 1400 0"), calls);
         calls.clear();
         ink.strokeEnded(300);
-        assertTrue("Supernote keeps the hold", calls.isEmpty());
-        harness.idle(310);
-        assertEquals(Arrays.asList("6:nomad-unistroke 255 0"), calls);
+        assertEquals("Supernote clears at pen-up, ignoring the keyboard's hold",
+                Arrays.asList("6:nomad-unistroke 255 0"), calls);
         calls.clear();
         ink.release();
         assertEquals(Arrays.asList("6:nomad-unistroke 255 0", "1:nomad-unistroke 1 0 0 19999 19999 0"), calls);
