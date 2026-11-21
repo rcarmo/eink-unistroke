@@ -30,6 +30,31 @@ public class FloatingKeyboardLayout extends FrameLayout {
         setWillNotDraw(true); // Transparent root: nothing outside the panel is painted.
     }
 
+    /** Told when a pen touch anywhere in the keyboard window starts and ends. */
+    interface PenTouchListener { void onPenTouch(boolean started); }
+    private PenTouchListener penTouchListener;
+    void setPenTouchListener(PenTouchListener listener) { penTouchListener = listener; }
+
+    /**
+     * Firmware pen ink can mark the writing area during a pen drag that began elsewhere
+     * in the window (a key, the bar, the drag grip). The listener hears every pen touch
+     * before and after the views do, so such ink can be cleared at pen-up.
+     */
+    @Override public boolean dispatchTouchEvent(android.view.MotionEvent event) {
+        int action = event.getActionMasked();
+        PenTouchListener listener = penTouchListener;
+        if (listener != null && action == android.view.MotionEvent.ACTION_DOWN
+                && event.getToolType(0) == android.view.MotionEvent.TOOL_TYPE_STYLUS) {
+            listener.onPenTouch(true);
+        }
+        boolean handled = super.dispatchTouchEvent(event);
+        if (listener != null && (action == android.view.MotionEvent.ACTION_UP
+                || action == android.view.MotionEvent.ACTION_CANCEL)) {
+            listener.onPenTouch(false);
+        }
+        return handled;
+    }
+
     boolean isFloating() { return floating; }
 
     void setFloating(boolean value, float x, float y) {

@@ -2,6 +2,11 @@
 
 Version N has `versionCode` N. Versions 1–19 were named `1.0-nomad.N` (application ID `io.github.tmatz.hackers_unistroke_keyboard.nomad`); from version 20 they are `1.0-eink.N` (`io.github.rcarmo.einkunistroke`). Device reports below come from the Supernote Nomad, a Hanvon-based tablet and a Rockchip M10C tablet; everything else was tested locally with Robolectric and Android lint. See [testing status](docs/testing.md).
 
+## Version 22
+
+- Reported on version 21: a pen drag that ended inside the keyboard left a loose firmware stroke. The firmware inks every pen movement in the writing area, but only strokes that started there were cleared. A pen touch that starts elsewhere in the keyboard (a key, the bar, the drag grip) is now cleared when the pen lifts. On Supernote, firmware ink also pauses 80 ms after the pen hovers out of the writing area and resumes when it returns, so a drag from the app is not inked. Hanvon gets the clear but no pause. New regression tests; untested on a device.
+- Show diagnostics counts pauses.
+
 ## Version 21
 
 - Reported on version 20: the keyboard does not stay selected and does not open in ordinary apps. Cause not yet known; no app code selects another keyboard. Setup now records each change of the system-selected keyboard (its input-method ID only) in Recent keyboard events, so a report shows what replaced this one.

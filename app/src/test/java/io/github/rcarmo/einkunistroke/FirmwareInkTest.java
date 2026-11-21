@@ -52,6 +52,9 @@ public class FirmwareInkTest {
         }
         @Override protected void clearInk() { ops.add("clear"); }
         @Override protected void releasePen() { ops.add("release"); claimed = false; }
+        boolean pausable;
+        @Override protected boolean canPause() { return pausable; }
+        @Override protected void pauseInk() { ops.add("pause"); }
         String last() { return ops.isEmpty() ? "" : ops.get(ops.size() - 1); }
     }
 
@@ -148,6 +151,103 @@ public class FirmwareInkTest {
         assertEquals("", CrashReports.last(ime));
         ime.onDestroy();
         assertEquals("release", fake.last());
+    }
+
+    private static void hover(InkGestureView view, int action, float x, float y) {
+        MotionEvent.PointerProperties props = new MotionEvent.PointerProperties();
+        props.id = 0;
+        props.toolType = MotionEvent.TOOL_TYPE_STYLUS;
+        MotionEvent.PointerCoords coords = new MotionEvent.PointerCoords();
+        coords.x = x;
+        coords.y = y;
+        long now = SystemClock.uptimeMillis();
+        MotionEvent e = MotionEvent.obtain(now, now, action, 1,
+                new MotionEvent.PointerProperties[] {props}, new MotionEvent.PointerCoords[] {coords},
+                0, 0, 1, 1, 0, 0, InputDevice.SOURCE_STYLUS, 0);
+        view.dispatchHoverEvent(e);
+        e.recycle();
+    }
+
+    /** Rui, version 21: a drag that ended inside the keyboard left a loose firmware stroke. */
+    @Test public void penDragFromAKeyAcrossTheWritingAreaIsCleared() {
+        ImeLifecycleTest.TestIme ime = harness.start();
+        harness.idle(50);
+        View decor = ime.getWindow().getWindow().getDecorView();
+        InkGestureView ink = decor.findViewById(R.id.gestures_overlay);
+        float[] k = harness.centre(decor.findViewById(R.id.button_ctrl));
+        float[] c = harness.centre(ink);
+        long down = SystemClock.uptimeMillis();
+        dispatch(decor, MotionEvent.ACTION_DOWN, k[0], k[1], down, MotionEvent.TOOL_TYPE_STYLUS);
+        for (int i = 1; i <= 10; i++) {
+            harness.idle(16);
+            dispatch(decor, MotionEvent.ACTION_MOVE, k[0] + (c[0] - k[0]) * i / 10, k[1] + (c[1] - k[1]) * i / 10,
+                    down, MotionEvent.TOOL_TYPE_STYLUS);
+        }
+        dispatch(decor, MotionEvent.ACTION_UP, c[0], c[1], down, MotionEvent.TOOL_TYPE_STYLUS);
+        assertFalse("the writing area never saw this touch", ink.isFirmwareStroke());
+        harness.idle(InkGestureView.INK_HOLD_MS + 20);
+        assertEquals("ink the drag left in the writing area is wiped", Arrays.asList("claim", "clear"), fake.ops);
+
+        // A finger drag is not drawn by pen firmware: nothing to clear.
+        harness.stroke(decor, k[0], k[1], c[0] - k[0], c[1] - k[1], 10, 16);
+        harness.idle(InkGestureView.INK_HOLD_MS + 20);
+        assertEquals(Arrays.asList("claim", "clear"), fake.ops);
+
+        // A writing-area stroke is cleared once, not again by the window-wide check.
+        penStroke(decor, ink, c[0] - 60, c[1], MotionEvent.TOOL_TYPE_STYLUS);
+        harness.idle(InkGestureView.INK_HOLD_MS + 20);
+        assertEquals(Arrays.asList("claim", "clear", "clear"), fake.ops);
+        assertEquals("", CrashReports.last(ime));
+    }
+
+    @Test public void penHoveringAwayPausesInkUntilItReturns() {
+        fake.pausable = true;
+        ImeLifecycleTest.TestIme ime = harness.start();
+        harness.idle(50);
+        View decor = ime.getWindow().getWindow().getDecorView();
+        InkGestureView ink = decor.findViewById(R.id.gestures_overlay);
+        float[] c = harness.centre(ink);
+        hover(ink, MotionEvent.ACTION_HOVER_ENTER, c[0], c[1]);
+        hover(ink, MotionEvent.ACTION_HOVER_EXIT, c[0], c[1]);
+        harness.idle(FirmwareInk.PAUSE_DELAY_MS + 20);
+        assertTrue(fake.paused());
+        assertEquals("a drag from the app is not inked", Arrays.asList("claim", "pause"), fake.ops);
+
+        // The panel moves while paused: the new area is sent only when the pen returns.
+        fake.activate(new FirmwareInk.Area(new Rect(0, 0, 100, 100), 1000, 1000, 0));
+        harness.idle(FirmwareInk.AREA_SETTLE_MS + 50);
+        assertEquals(Arrays.asList("claim", "pause"), fake.ops);
+        hover(ink, MotionEvent.ACTION_HOVER_ENTER, c[0], c[1]);
+        assertFalse(fake.paused());
+        assertEquals(Arrays.asList("claim", "pause", "move"), fake.ops);
+        fake.activate(new FirmwareInk.Area(onScreen(decor.findViewById(R.id.gesture_area)), 1000, 1000, 0));
+        harness.idle(FirmwareInk.AREA_SETTLE_MS + 50);
+        fake.ops.clear();
+
+        // Touching down leaves hover first; the stroke that follows keeps its ink.
+        hover(ink, MotionEvent.ACTION_HOVER_EXIT, c[0], c[1]);
+        penStroke(decor, ink, c[0] - 60, c[1], MotionEvent.TOOL_TYPE_STYLUS);
+        assertFalse(fake.paused());
+        // The pen lifts away: the pending clear runs before ink pauses.
+        hover(ink, MotionEvent.ACTION_HOVER_EXIT, c[0], c[1]);
+        harness.idle(FirmwareInk.PAUSE_DELAY_MS + 20);
+        assertEquals(Arrays.asList("clear", "pause"), fake.ops);
+
+        // Exit resets the pause; the next activation claims normally.
+        ime.onDestroy();
+        assertFalse(fake.paused());
+        assertEquals("", CrashReports.last(ime));
+    }
+
+    @Test public void backendsThatCannotPauseKeepInking() {
+        ImeLifecycleTest.TestIme ime = harness.start();
+        harness.idle(50);
+        InkGestureView ink = ime.getWindow().getWindow().getDecorView().findViewById(R.id.gestures_overlay);
+        float[] c = harness.centre(ink);
+        hover(ink, MotionEvent.ACTION_HOVER_EXIT, c[0], c[1]);
+        harness.idle(FirmwareInk.PAUSE_DELAY_MS + 20);
+        assertFalse(fake.paused());
+        assertEquals(Arrays.asList("claim"), fake.ops);
     }
 
     @Test public void supernoteStyleBackendKeepsKeyboardInkBehindTheFirmwareInk() {

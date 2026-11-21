@@ -106,6 +106,16 @@ final class SupernoteFirmwareInk extends FirmwareInk {
 
     @Override protected void clearInk() throws Exception { send(TX_CLEAR, 255, 0); }
 
+    /**
+     * The firmware inks every pen movement outside the disabled areas, including a drag
+     * that began in the app. While the pen is away from the writing area, disable
+     * everywhere (as on release) but keep the pen; configure() re-enables the area.
+     */
+    @Override protected boolean canPause() { return true; }
+    @Override protected void pauseInk() throws Exception {
+        send(TX_DISABLED_AREAS, 1, 0, 0, DISABLE_EVERYWHERE, DISABLE_EVERYWHERE, 0);
+    }
+
     @Override protected void releasePen() throws Exception {
         Exception first = null;
         try { send(TX_CLEAR, 255, 0); } catch (Exception e) { first = e; }

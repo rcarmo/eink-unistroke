@@ -174,6 +174,23 @@ public class InkGestureView extends GestureOverlayView {
         if (firmware != null) firmware.strokeEnded(holdMs);
         super.invalidate(); // catch up once, at pen-up, when the firmware ink is cleared anyway
     }
+    /**
+     * Pen hover tells the firmware backend where the pen is: leaving the writing area
+     * pauses its ink (so a drag from the app is not inked), coming back resumes it.
+     */
+    @Override public boolean dispatchHoverEvent(MotionEvent event) { // public for tests
+        try {
+            if (firmware != null && inputActive && event.getPointerCount() > 0
+                    && event.getToolType(0) == MotionEvent.TOOL_TYPE_STYLUS) {
+                int action = event.getActionMasked();
+                if (action == MotionEvent.ACTION_HOVER_EXIT) firmware.penAway();
+                else if (action == MotionEvent.ACTION_HOVER_ENTER || action == MotionEvent.ACTION_HOVER_MOVE) firmware.penNear();
+            }
+        } catch (Throwable error) {
+            CrashReports.caught(getContext(), "ink hover", error);
+        }
+        return super.dispatchHoverEvent(event);
+    }
     @Override public boolean dispatchTouchEvent(MotionEvent event) {
         try {
             return dispatchInk(event);

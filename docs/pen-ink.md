@@ -20,6 +20,8 @@ Other tablets use the keyboard's normal drawing.
 - The keyboard claims firmware pen ink for its visible writing area only. Recognition still uses Android's pen events.
 - On Hanvon, the firmware draws pen strokes alone. On Supernote, ordinary apps' screen updates erase the firmware ink, so the keyboard also draws the stroke: the firmware covers the newest part under the nib, and the keyboard's ink appears behind it as the panel refreshes.
 - Firmware ink is cleared when the pen lifts. Finger strokes are drawn by the keyboard as usual.
+- A pen drag that starts elsewhere in the keyboard (a key, the bar or the drag grip) and crosses the writing area is also cleared when the pen lifts.
+- Supernote: when the pen hovers out of the writing area, firmware ink pauses after 80 ms, so a drag that starts in the app is not inked when it reaches the keyboard. Ink resumes when the pen hovers over or touches the writing area. This depends on the pen reporting hover; without hover, such a drag can still leave ink until the next stroke.
 - The claim is released when the keyboard hides, finishes, unbinds, rotates, switches to the KEY panel, hits an error, or the setting is turned off.
 - It is never claimed over the vendors' own note apps (`com.ratta.*`, `com.hanvon.*`; the Hanvon package prefix is unverified).
 - Any vendor error turns fast ink off until the keyboard restarts, and the keyboard draws the ink itself. **Show diagnostics** shows the backend status and the last error.
@@ -29,6 +31,7 @@ Other tablets use the keyboard's normal drawing.
 - Whether every firmware version accepts a claim from a keyboard window, which never takes focus.
 - Supernote rectangle units. The keyboard sends values that are correct whether the firmware reads right/bottom or width/height.
 - Whether ink always stays inside the writing area. If ink appears in other apps, turn fast pen ink off.
+- Whether Supernote pens report hover to a keyboard window, and how quickly the firmware applies a pause or resume.
 
 ## Stroke timing
 

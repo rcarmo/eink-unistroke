@@ -30,6 +30,11 @@ abstract class FirmwareInk {
     static final String PREF = "ink_firmware";
     /** Wait for a moving or resizing panel to settle before re-sending its area. */
     static final long AREA_SETTLE_MS = 150;
+    /**
+     * A pen touching down first leaves hover; wait this long before pausing ink so the
+     * touch that follows a hover exit in the writing area does not lose its first ink.
+     */
+    static final long PAUSE_DELAY_MS = 80;
 
     /** Screen geometry for one activation, in real display pixels. */
     static final class Area {
@@ -83,10 +88,15 @@ abstract class FirmwareInk {
     private volatile boolean failed;
     private volatile String lastError;
     private volatile String lastEvent = "not used yet";
-    private int activations, releases, clears;
+    private int activations, releases, clears, pauses;
     private final Runnable applyArea = this::applyWanted;
     private final Runnable clearTask = this::clearNow;
+    private final Runnable pauseTask = this::pauseNow;
     private boolean clearPending;
+    /** Ink is switched off everywhere while the pen is away from the writing area. */
+    private boolean paused;
+    /** A pen touch in the keyboard window that the writing area has not claimed as a stroke. */
+    private boolean strayPen;
 
     protected FirmwareInk() { this(Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "firmware-ink");
@@ -110,6 +120,13 @@ abstract class FirmwareInk {
     protected abstract void clearInk() throws Exception;
     /** Stop painting and give the pen back. Worker thread. Must try every step. */
     protected abstract void releasePen() throws Exception;
+    /**
+     * True if the backend can stop painting everywhere without giving the pen back, and
+     * paint the writing area again with configure(area, false).
+     */
+    protected boolean canPause() { return false; }
+    /** Stop painting everywhere but keep the pen. Worker thread. Only if canPause(). */
+    protected void pauseInk() throws Exception { }
 
     /** True while firmware ink should replace the keyboard's own stylus ink. */
     boolean drawsStylus() { return active && !failed; }
@@ -131,7 +148,7 @@ abstract class FirmwareInk {
     }
 
     private void applyWanted() {
-        if (!active || failed || wanted == null || wanted.same(applied)) return;
+        if (!active || failed || paused || wanted == null || wanted.same(applied)) return;
         final boolean first = applied == null;
         final Area area = wanted;
         applied = area;
@@ -140,8 +157,59 @@ abstract class FirmwareInk {
 
     /** A pen stroke began in the writing area: keep the previous ink until this one ends. */
     void strokeStarted() {
+        strayPen = false;
+        penNear();
         main.removeCallbacks(clearTask);
     }
+
+    /**
+     * A pen touched down somewhere in the keyboard window. Called before the touch reaches
+     * any view, so a writing-area stroke clears the mark through strokeStarted().
+     */
+    void penTouchStarted() { strayPen = true; }
+
+    /**
+     * A pen touch in the keyboard window ended. If it was not a writing-area stroke (it
+     * began on a key, the bar or the drag grip), the firmware may still have inked the
+     * part that crossed the writing area, and nothing else would clear it.
+     */
+    void penTouchEnded(long holdMs) {
+        if (!strayPen) return;
+        strayPen = false;
+        strokeEnded(holdMs);
+    }
+
+    /**
+     * The pen hovered out of the writing area. Pause ink so a drag that starts outside
+     * the keyboard, in the app, leaves no firmware ink when it crosses the writing area.
+     * Backends that cannot pause keep inking, as before.
+     */
+    void penAway() {
+        if (!canPause() || !active || failed || applied == null || paused) return;
+        main.removeCallbacks(pauseTask);
+        main.postDelayed(pauseTask, PAUSE_DELAY_MS);
+    }
+
+    /** The pen hovered over or touched the writing area: ink there again. */
+    void penNear() {
+        main.removeCallbacks(pauseTask);
+        if (!paused) return;
+        paused = false;
+        if (!active || failed || wanted == null) return;
+        final Area area = wanted;
+        applied = area;
+        run(null, () -> configure(area, false));
+    }
+
+    private void pauseNow() {
+        if (!active || failed || applied == null || paused) return;
+        if (clearPending) clearNow();
+        paused = true;
+        pauses++;
+        run(null, this::pauseInk);
+    }
+
+    boolean paused() { return paused; }
 
     /**
      * How long firmware ink stays after pen-up, given the keyboard's own hold. The hold
@@ -170,6 +238,9 @@ abstract class FirmwareInk {
     /** Stop painting everywhere. Safe to call at any time, any number of times. */
     void release() {
         main.removeCallbacks(applyArea);
+        main.removeCallbacks(pauseTask);
+        paused = false;
+        strayPen = false;
         if (!active) { clearPending = false; main.removeCallbacks(clearTask); return; }
         // Wipe a just-finished stroke while the keyboard still owns the area.
         if (clearPending) clearNow();
@@ -209,15 +280,21 @@ abstract class FirmwareInk {
                 ? error.getCause() : error;
         lastError = where + ": " + cause.getClass().getSimpleName()
                 + (cause.getMessage() != null ? " " + cause.getMessage() : "");
-        main.post(() -> { active = false; clearPending = false; main.removeCallbacks(clearTask); });
+        main.post(() -> {
+            active = false;
+            clearPending = false;
+            paused = false;
+            main.removeCallbacks(clearTask);
+            main.removeCallbacks(pauseTask);
+        });
     }
 
     /** One status paragraph for the setup screen. No positions of strokes, ever. */
     String status() {
         StringBuilder text = new StringBuilder(name());
         text.append(failed ? ": stopped after an error" : active ? ": active" : ": ready");
-        text.append(String.format(Locale.ROOT, "%nClaims %d, releases %d, clears %d. Last: %s",
-                activations, releases, clears, lastEvent));
+        text.append(String.format(Locale.ROOT, "%nClaims %d, releases %d, clears %d, pauses %d. Last: %s",
+                activations, releases, clears, pauses, lastEvent));
         if (lastError != null) text.append("\nError: ").append(lastError);
         return text.toString();
     }

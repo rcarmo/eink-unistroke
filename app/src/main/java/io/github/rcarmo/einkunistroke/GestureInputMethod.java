@@ -592,6 +592,14 @@ implements IKeyboardService
             setupKeyboardView(mainView);
             setupExtendKey(mainView);
             setupFloating(mainView);
+            if (mainView instanceof FloatingKeyboardLayout) {
+                // Firmware ink left by a pen drag that did not start in the writing area.
+                ((FloatingKeyboardLayout) mainView).setPenTouchListener(started -> guard("pen touch", () -> {
+                    if (penInk == null) return;
+                    if (started) penInk.penTouchStarted();
+                    else penInk.penTouchEnded(InkGestureView.INK_HOLD_MS);
+                }));
+            }
             mInfoView.setup(mainView);
             viewsReady = true;
 
