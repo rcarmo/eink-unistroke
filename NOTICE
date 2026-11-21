@@ -1,0 +1,22 @@
+Nomad Unistroke
+Copyright 2026 Rui Carmo
+
+Based on Unistroke Keyboard (https://github.com/tmatz/android-unistroke-keyboard)
+Copyright 2018-2024 MATSUDA Takashi
+
+Licensed under the GNU General Public License version 3; see LICENSE.
+
+This product includes code adapted from the Hanvon Ink SDK
+(https://github.com/jdkruzr/hanvon-ink-sdk), licensed under the Apache License,
+Version 2.0. Its licence and notice are in third_party/hanvon-ink-sdk/:
+
+  Hanvon Ink SDK
+  Copyright 2026 Hanvon Ink SDK contributors
+
+  An independent implementation of a native ink bridge for compatible Hanvon
+  firmware. Not affiliated with or endorsed by Hanvon or Penstar.
+  No proprietary firmware binaries are included.
+
+Supernote and Nomad are trademarks of Ratta. Hanvon, Penstar and Graffiti are
+trademarks of their respective owners. This project is not affiliated with or
+endorsed by any of them.

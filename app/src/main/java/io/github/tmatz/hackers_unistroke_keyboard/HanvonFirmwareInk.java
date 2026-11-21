@@ -112,7 +112,7 @@ final class HanvonFirmwareInk extends FirmwareInk {
         return new HanvonFirmwareInk(vendor, origin);
     }
 
-    /** Rui, Hanvon tablet (21 November 2026): the ink is shown as drawn; clear on pen-up. */
+    /** Hanvon's ink is shown as it is drawn (device report, version 15), so it is cleared at pen-up. */
     @Override protected long clearHoldMs(long keyboardHoldMs) { return 0; }
 
     @Override String name() { return "Hanvon native pen ink"; }

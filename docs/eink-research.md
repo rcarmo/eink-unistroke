@@ -1,8 +1,9 @@
 # E-ink pen rendering on the Supernote Nomad: research
 
-20 November 2026. Written after Rui reported on the Nomad that ink appears only after the
-pen lifts (v10), that direct-surface ink made the keyboard fill the screen (v11), and that
-the held trace feels slow (v12). Nothing here has been tested on a Nomad by us.
+20 November 2026, written for version 13 after Nomad reports that ink appeared only after the
+pen lifted (v10), that direct-surface ink made the keyboard fill the screen (v11), and that
+the held trace felt slow (v12). This note records the research as it stood then; for what
+has since been confirmed on devices, see [fast pen ink](pen-ink.md) and [testing](testing.md).
 
 Evidence levels: **Ratta source** = Ratta's own published code or documentation;
 **third-party, on Nomad** = another project's report from a physical Nomad; **third-party,
@@ -17,7 +18,7 @@ other RK3566** = reported on a different Rockchip RK3566 e-reader; **inference**
 2. **Drawing to a window or surface does not, by itself, refresh the e-ink panel for a
    sideloaded app.** Only the window's first draw is refreshed automatically; later changes
    need an explicit `EinkManager.sendOneFullFrame()`, which refreshes the whole screen.
-   This matches Rui's report: our ink is drawn during the stroke (locally verified), but
+   This matches the Nomad report: our ink is drawn during the stroke (locally verified), but
    the panel shows it only when something else triggers a refresh, apparently at pen-up.
    It also explains why direct-surface ink cannot help: a surface post is the same
    "blit" that the panel does not show.
@@ -74,7 +75,7 @@ other RK3566** = reported on a different Rockchip RK3566 e-reader; **inference**
 
 | Approach | Verdict |
 |---|---|
-| Standard view drawing (current default) | Ink is drawn but the panel shows it only when the firmware refreshes. This is Rui's symptom. |
+| Standard view drawing (current default) | Ink is drawn but the panel shows it only when the firmware refreshes. This is the reported Nomad symptom. |
 | Direct-surface ink (v11–v12 option) | Cannot help on the Nomad: the panel does not show surface posts either. Should be removed. |
 | `sendOneFullFrame()` during a stroke | Possible, but each call refreshes the whole screen. Repeated calls while writing would flash or ghost the whole display. Not recommended. |
 | Waveform/partial refresh (A2, DU) | Not available to sideloaded apps. |

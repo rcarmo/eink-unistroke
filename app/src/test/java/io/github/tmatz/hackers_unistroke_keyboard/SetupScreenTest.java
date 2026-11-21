@@ -83,4 +83,15 @@ public class SetupScreenTest {
         setup.onWindowFocusChanged(true);
         assertEquals("", CrashReports.last(setup));
     }
+
+    @Test public void setupShowsTheLegalNotices() {
+        SetupActivity setup = open();
+        TextView about = setup.findViewById(R.id.setup_about);
+        String text = about.getText().toString();
+        assertEquals(View.VISIBLE, about.getVisibility());
+        for (String part : new String[] {BuildConfig.VERSION_NAME, "MATSUDA Takashi", "GNU General Public License version 3",
+                "NO WARRANTY", "Hanvon Ink SDK", "Apache License 2.0", "https://github.com/rcarmo/nomad-unistroke"}) {
+            assertTrue(part, text.contains(part));
+        }
+    }
 }

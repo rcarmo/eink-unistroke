@@ -1,37 +1,31 @@
-# Nomad Unistroke
+# Agent notes
 
-GPL-3.0 adaptation of https://github.com/tmatz/android-unistroke-keyboard.
-Keep attribution and licence. This is Graffiti-style, not Palm licensed Graffiti.
+Nomad Unistroke is a GPL-3.0 fork of https://github.com/tmatz/android-unistroke-keyboard for e-ink pen tablets. Keep upstream attribution, `LICENSE`, `NOTICE`, `third_party/hanvon-ink-sdk/` and the About notice in Setup. It is Graffiti-style; never describe it as Palm Graffiti.
 
-Use `make build`, `make test`, `make lint`, `make check`. Java 21, Android platform
-35/build-tools 35.0.0, Gradle wrapper 8.9. Version 4 implements the source-audit fixes;
-minimum API 21. Version 2 ran on Rui's Nomad but had visibility/fallback and colour
-issues. Version 4 crashed during use on every device Rui tried; cause unknown and
-Version 5 contains IME failures and records setup-visible error reports
-(CrashReports/NomadApplication). Its M10C report identified the cause: a stale
-layout-sw600dp/input_method.xml with plain GestureOverlayView (ClassCastException);
-removed in version 6. Keep a single input layout or test every resource variant
-(TabletWindowTouchTest). Keep every IME entry point guarded and never put editor
-text/strokes in reports. After deleting resources, run `make clean` before tests:
-stale merged resources survived an incremental run.
-Tests include 38 Robolectric API30 regressions and 10 Bun profile checks. `make check`
-also compiles the instrumentation APK; it does not execute device tests.
-`make instrument ALLOW_IME_TEST=1` is explicitly opt-in, needs authorised API30+ ADB,
-and temporarily changes the selected keyboard. Record the previous IME first.
-The harness restores it in finally; interruption may require manual restoration.
+## Build and test
 
-Makefile selects WORKSPACE_TMP_BASE, otherwise CI RUNNER_TEMP/inherited TMPDIR/system
-temp, otherwise writable /workspace/tmp or inherited TMPDIR/system temp. Always
-appends nomad-unistroke. CI unset/empty/0/false is local. Inherited TMPDIR is
-snapshotted before export. Disposable cache/, build/, tests/, logs/ live there.
-GRADLE_USER_HOME, ANDROID_USER_HOME, ANDROID_HOME and Gradle project/build paths
-are redirected. NOMAD_TEST_MAVEN_CACHE redirects Robolectric's downloaded Android
-runtime; the test JVM java.io.tmpdir follows TMPDIR. Durable APKs go in dist/.
-Keep signing keys outside source and disposable storage at the path in NOMAD.md.
-The debug test Activity is non-exported and has no launcher. Test WebView content is
-static/offline; never load user pages or enable internet permission for the harness.
-Never clean another project’s caches.
+Use the Makefile: `make doctor`, `make sdk`, `make test`, `make lint`, `make check`. Java 21, Bun, Android platform 35, build-tools 35.0.0, Gradle wrapper 8.9, AGP 8.7.3, minimum API 21. `make check` runs Bun resource tests, Robolectric (API 30) tests, lint and builds the debug and instrumentation APKs. It does not run device tests.
 
-No internet permission, notification permission or haptics. IME is exported with
-BIND_INPUT_METHOD so only Android's input framework can bind. Do not claim native
-Supernote low-latency rendering or firmware compatibility until hardware tested.
+After deleting or renaming resources, run `make clean` before tests; stale merged resources survived an incremental run in the past.
+
+## Temporary paths
+
+Caches, build output and test scratch go under `<base>/nomad-unistroke/{cache,build,tests,logs}`. Base: `WORKSPACE_TMP_BASE`; otherwise in CI (`CI` set and not empty/`0`/`false`) `RUNNER_TEMP`, inherited `TMPDIR` or `/tmp`; otherwise writable `/workspace/tmp`, inherited `TMPDIR` or `/tmp`. The inherited `TMPDIR` is read before the Makefile exports its own. `GRADLE_USER_HOME`, `ANDROID_USER_HOME`, `ANDROID_HOME` (unless set), Gradle project cache, `NOMAD_BUILD_ROOT`, `NOMAD_TEST_MAVEN_CACHE` and the test JVM `java.io.tmpdir` follow it. Only `dist/` is written in the checkout. Never clean another project's caches.
+
+## Signing
+
+The debug key lives at `$HOME/.local/share/nomad-unistroke/signing/debug.keystore` or `NOMAD_SIGNING_KEY`; never commit it or put it in disposable storage. Release signing uses the `NOMAD_RELEASE_*` variables described in `docs/development.md`.
+
+## Invariants
+
+- No internet, notification or other platform permissions, and no haptics. The IME is exported only with `BIND_INPUT_METHOD`.
+- Diagnostics and error reports never contain editor text, strokes, selections or URLs.
+- Every IME entry point is guarded; failures stop the panel, not the process.
+- One input layout for all screen sizes. A stale `layout-sw600dp` variant caused the version 4 tablet crash; `TabletWindowTouchTest` covers tablet qualifiers.
+- Black-and-white, outline-only resources; `tests/eink-resources.test.ts` enforces them.
+- Never reselect the keyboard in the background.
+- Do not state vendor firmware behaviour as fact unless it has been confirmed on a device; record evidence in `docs/testing.md`.
+
+## Device tests
+
+`make instrument ALLOW_IME_TEST=1` needs an authorised API 30+ device and temporarily changes the selected keyboard. Record the current one first; the harness restores it in `finally`, but an interruption may require manual restoration. The debug-only `ImeTestActivity` is not exported, has no launcher and loads only static offline content; never give the harness internet permission.

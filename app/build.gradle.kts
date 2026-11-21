@@ -12,8 +12,8 @@ android {
         // Nomad uses Android 11; API 21 also supports the light/tint configuration.
         minSdk = 21
         targetSdk = 33
-        versionCode = 18
-        versionName = "1.0-nomad.18"
+        versionCode = 19
+        versionName = "1.0-nomad.19"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         
         vectorDrawables { 
@@ -27,15 +27,29 @@ android {
     }
 
     signingConfigs {
+        // Debug builds: a stable personal key so updates install over each other. Android
+        // generates a fresh debug key at this path if it does not exist.
         getByName("debug") {
             storeFile = file(System.getenv("NOMAD_SIGNING_KEY") ?: "${System.getProperty("user.home")}/.local/share/nomad-unistroke/signing/debug.keystore")
+        }
+        // Release builds: signed only when all four variables are set (CI secrets or local).
+        val releaseStore = System.getenv("NOMAD_RELEASE_KEYSTORE")
+        if (!releaseStore.isNullOrEmpty()) {
+            create("release") {
+                storeFile = file(releaseStore)
+                storePassword = System.getenv("NOMAD_RELEASE_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("NOMAD_RELEASE_KEY_ALIAS")
+                keyPassword = System.getenv("NOMAD_RELEASE_KEY_PASSWORD")
+            }
         }
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // No shrinking: the keyboard is small, and only unshrunk builds have been tested
+            // on devices (vendor pen-ink code uses reflection).
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 

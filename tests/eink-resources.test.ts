@@ -85,7 +85,7 @@ describe("e-ink resources", () => {
       "values-sw600dp/dimens.xml": [["floating_max_width", "", 460], ["compact_button_width", "", 48], ["compact_button_height", "", 42]],
     };
     for (const [file, entries] of Object.entries(v8)) {
-      // Rui later asked for floating to be another 20% narrower (width only).
+      // Version 17 made floating another 20% narrower (width only).
       for (const [name, , old] of entries) {
         const scale = name === "floating_max_width" ? 0.8 * 0.8 : 0.8;
         expect(Math.abs(dimen(file, name) - old * scale)).toBeLessThanOrEqual(0.5);

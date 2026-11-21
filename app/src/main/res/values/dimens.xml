@@ -7,7 +7,7 @@
     <dimen name="gestures_overlay_num_width">0dip</dimen>    
     <dimen name="handle_height">32dip</dimen>
     <dimen name="handle_button_width">72dip</dimen>
-    <dimen name="floating_max_width">256dip</dimen><!-- v17: 80% of v9 width (Rui) -->
+    <dimen name="floating_max_width">256dip</dimen><!-- v17: 80% of the v9 width -->
     <dimen name="floating_margin">16dip</dimen>
     <dimen name="compact_button_width">35dip</dimen>
     <dimen name="compact_button_height">30dip</dimen>

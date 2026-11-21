@@ -1,0 +1,51 @@
+# Installation
+
+Nomad Unistroke needs Android 5.0 (API 21) or later. Keep your existing keyboard enabled throughout: if this keyboard fails, you switch back to it.
+
+## Install the APK
+
+Download `nomad-unistroke-<version>.apk` from [Releases](../../../releases) and open it on the tablet, or install it from a computer with ADB:
+
+```sh
+adb install -r nomad-unistroke-<version>.apk
+```
+
+Android only installs an update over an existing copy when both are signed with the same key. Release APKs and your own debug builds use different keys, so switching between them requires uninstalling first, which also resets the keyboard's settings.
+
+## Enable and select the keyboard
+
+<img alt="Setup screen" src="images/setup.png" width="360">
+
+1. Open **Nomad Unistroke** from the app list.
+2. Tap **Enable keyboard** and turn on Nomad Unistroke in Android's keyboard settings. Android warns that a keyboard can read everything you type through it; see [privacy](../README.md#privacy).
+3. Return to Setup and tap **Choose keyboard**, then pick Nomad Unistroke.
+4. Write in the **Try it** box.
+
+The status line shows whether Android reports the keyboard as installed, enabled and selected. It refreshes when you return to Setup; after dismissing the picker, use **Show diagnostics → Refresh status**.
+
+## If the tablet hides settings
+
+Some e-ink firmware hides the app entry, the keyboard settings or the picker. Setup says so when a screen does not open. With ADB access:
+
+```sh
+# open Setup
+adb shell am start -n io.github.tmatz.hackers_unistroke_keyboard.nomad/io.github.tmatz.hackers_unistroke_keyboard.SetupActivity
+
+# list keyboards; continue only if Nomad Unistroke appears
+adb shell ime list -s
+
+adb shell ime enable io.github.tmatz.hackers_unistroke_keyboard.nomad/io.github.tmatz.hackers_unistroke_keyboard.GestureInputMethod
+adb shell ime set io.github.tmatz.hackers_unistroke_keyboard.nomad/io.github.tmatz.hackers_unistroke_keyboard.GestureInputMethod
+```
+
+Setup also shows these commands under **Show diagnostics → ADB fallback**.
+
+## Switch back or remove
+
+Tap **KBD** in the keyboard bar to open the picker, or hold it to return to the previous keyboard. To remove the app, select another keyboard first, then uninstall Nomad Unistroke normally or with:
+
+```sh
+adb uninstall io.github.tmatz.hackers_unistroke_keyboard.nomad
+```
+
+The package name differs from upstream Unistroke Keyboard, so both can be installed at once.

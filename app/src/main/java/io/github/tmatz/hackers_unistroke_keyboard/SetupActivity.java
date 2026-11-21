@@ -114,6 +114,11 @@ public class SetupActivity extends Activity {
         LinearLayout detailButtons = row(details);
         button(detailButtons, R.string.setup_refresh, this::refreshStatus);
         button(detailButtons, R.string.setup_android_settings, () -> openSettings(Settings.ACTION_SETTINGS));
+        // GPL-3.0 "appropriate legal notices" and the Hanvon Ink SDK (Apache-2.0) notice.
+        TextView about = small(content, R.string.setup_about);
+        about.setId(R.id.setup_about);
+        about.setText(getString(R.string.setup_about, BuildConfig.VERSION_NAME));
+        ((LinearLayout.LayoutParams) about.getLayoutParams()).topMargin = dp(24);
         // Leave the test field unfocused until tapped, so setup controls stay visible.
         content.setFocusableInTouchMode(true);
         content.requestFocus();

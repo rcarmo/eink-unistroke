@@ -19,6 +19,7 @@
     <string name="setup_step_setup">Set up</string>
     <string name="setup_ink_heading">Pen ink</string>
     <string name="setup_ink_timing">Last stroke and pen ink status (timing only, kept in memory)</string>
+    <string name="setup_about">Nomad Unistroke %1$s. Based on Unistroke Keyboard, © 2018–2024 MATSUDA Takashi; changes © 2026 Rui Carmo. Free software under the GNU General Public License version 3, with NO WARRANTY. Includes code adapted from the Hanvon Ink SDK, © 2026 Hanvon Ink SDK contributors, Apache License 2.0; not affiliated with Hanvon, Penstar or Ratta. Source and licences: https://github.com/rcarmo/nomad-unistroke</string>
     <string name="setup_details_show">Show diagnostics</string>
     <string name="setup_details_hide">Hide diagnostics</string>
     <string name="setup_ink_none">No stroke yet.</string>
@@ -63,6 +64,7 @@
     <item name="setup_crash_section" type="id" />
     <item name="setup_details" type="id" />
     <item name="setup_details_toggle" type="id" />
+    <item name="setup_about" type="id" />
     <string name="ink_alphabet">Handwriting letters</string>
     <string name="ink_numbers">Handwriting numbers</string>
 </resources>
