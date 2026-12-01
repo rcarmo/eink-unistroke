@@ -1,6 +1,6 @@
 # E-ink Unistroke
 
-E-ink Unistroke is a Graffiti-style handwriting keyboard for Android e-ink tablets. You write one letter at a time with a pen or finger, and the keyboard types it into any app. It is a fork of [Unistroke Keyboard](https://github.com/tmatz/android-unistroke-keyboard) by MATSUDA Takashi, adapted for the Punster eNote Pro Color, the Supernote Nomad and other e-ink pen tablets.
+E-ink Unistroke is a Graffiti-style handwriting keyboard for Android e-ink tablets. You write one letter at a time with a pen or finger, and the keyboard types it into any app. It is a fork of [Unistroke Keyboard](https://github.com/tmatz/android-unistroke-keyboard) by MATSUDA Takashi, adapted for the Penstar eNote Pro Color, the Supernote Nomad and other e-ink pen tablets.
 
 <img alt="Docked keyboard" src="docs/images/docked.png" width="600">
 
