@@ -27,10 +27,13 @@ android {
     }
 
     signingConfigs {
-        // Debug builds: a stable personal key so updates install over each other. Android
-        // generates a fresh debug key at this path if it does not exist.
-        getByName("debug") {
-            storeFile = file(System.getenv("EINK_SIGNING_KEY") ?: "${System.getProperty("user.home")}/.local/share/eink-unistroke/signing/debug.keystore")
+        // Debug builds: a stable personal key, when present, so local test builds install over
+        // each other. Elsewhere (CI, new checkouts) the standard Android debug key is used.
+        val explicitDebugKey = System.getenv("EINK_SIGNING_KEY")
+        val personalDebugKey = file(explicitDebugKey
+            ?: "${System.getProperty("user.home")}/.local/share/eink-unistroke/signing/debug.keystore")
+        if (explicitDebugKey != null || personalDebugKey.exists()) {
+            getByName("debug") { storeFile = personalDebugKey }
         }
         // Release builds: signed only when all four variables are set (CI secrets or local).
         val releaseStore = System.getenv("EINK_RELEASE_KEYSTORE")

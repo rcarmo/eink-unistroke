@@ -17,9 +17,9 @@ export ANDROID_USER_HOME := $(PROJECT_TMP)/cache/android-user
 export ANDROID_HOME ?= $(if $(ANDROID_SDK_ROOT),$(ANDROID_SDK_ROOT),$(PROJECT_TMP)/cache/android-sdk)
 export EINK_BUILD_ROOT := $(PROJECT_TMP)/build
 export EINK_TEST_MAVEN_CACHE := $(PROJECT_TMP)/cache/maven
-# Debug signing key: keep it outside the checkout and outside disposable storage, so
-# later builds install over earlier ones. Android creates it on first build if absent.
-export EINK_SIGNING_KEY ?= $(HOME)/.local/share/eink-unistroke/signing/debug.keystore
+# Debug signing key: build.gradle.kts uses $(HOME)/.local/share/eink-unistroke/signing/debug.keystore
+# when it exists (keep it outside the checkout and disposable storage, so later builds install
+# over earlier ones), or EINK_SIGNING_KEY if set; otherwise the standard Android debug key.
 
 GRADLE = bash ./gradlew --project-cache-dir $(PROJECT_TMP)/cache/project --no-daemon
 VERSION := $(shell sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)

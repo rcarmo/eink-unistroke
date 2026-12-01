@@ -33,7 +33,7 @@ After deleting or renaming resources, run `make clean` before testing: stale mer
 
 ## Signing
 
-Debug builds are signed with the key at `$HOME/.local/share/eink-unistroke/signing/debug.keystore`, or `EINK_SIGNING_KEY` if set. Keep it outside the checkout and outside the build directories: Android installs an update over an existing copy only if both are signed with the same key.
+Debug builds are signed with the key at `$HOME/.local/share/eink-unistroke/signing/debug.keystore` when it exists, or `EINK_SIGNING_KEY` if set; otherwise (for example in CI) with the standard Android debug key. Keep it outside the checkout and outside the build directories: Android installs an update over an existing copy only if both are signed with the same key.
 
 `make release` builds an unshrunk release APK. It is signed when all of these are set, and left unsigned otherwise:
 
