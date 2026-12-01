@@ -56,6 +56,16 @@ make check    # tests, lint, debug APK and instrumentation APK
 
 See [development](docs/development.md) for details.
 
+## Credits
+
+- **Upstream:** [Unistroke Keyboard](https://github.com/tmatz/android-unistroke-keyboard) by [MATSUDA Takashi (tmatz)](https://github.com/tmatz), GPL-3.0. This fork keeps the upstream history and authorship, and the unistroke alphabet, recogniser and keyboard core come from it. The original Android ID is `io.github.tmatz.hackers_unistroke_keyboard`.
+- **Hanvon pen ink:** code adapted from the [Hanvon Ink SDK](https://github.com/jdkruzr/hanvon-ink-sdk) by its contributors, Apache-2.0. See [third_party/hanvon-ink-sdk](third_party/hanvon-ink-sdk).
+- **Supernote pen ink:** written independently from these references. No code was copied from either:
+  - [inkread](https://github.com/j-raghavan/inkread) by j-raghavan (AGPL-3.0), for how the Supernote firmware draws pen ink.
+  - Ratta's published [Nomad kernel source](https://github.com/Supernote-Ratta/kernel_Nomad_Manta), for the e-ink display hardware.
+
+  The evidence behind each finding is in [E-ink pen rendering research](docs/eink-research.md).
+
 ## Licence
 
 GNU General Public License version 3; see [LICENSE](LICENSE). Copyright © 2018–2024 MATSUDA Takashi (Unistroke Keyboard) and © 2026 Rui Carmo (this fork).

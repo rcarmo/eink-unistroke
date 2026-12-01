@@ -2,7 +2,7 @@ E-ink Unistroke
 Copyright 2026 Rui Carmo
 
 Based on Unistroke Keyboard (https://github.com/tmatz/android-unistroke-keyboard)
-Copyright 2018-2024 MATSUDA Takashi
+Copyright 2018-2024 MATSUDA Takashi (https://github.com/tmatz)
 
 Licensed under the GNU General Public License version 3; see LICENSE.
 
@@ -16,6 +16,12 @@ Version 2.0. Its licence and notice are in third_party/hanvon-ink-sdk/:
   An independent implementation of a native ink bridge for compatible Hanvon
   firmware. Not affiliated with or endorsed by Hanvon or Penstar.
   No proprietary firmware binaries are included.
+
+The Supernote pen-ink support was written independently. These works were
+consulted as references and no code from them is included:
+
+  inkread (https://github.com/j-raghavan/inkread), AGPL-3.0
+  Ratta Nomad kernel source (https://github.com/Supernote-Ratta/kernel_Nomad_Manta)
 
 Supernote and Nomad are trademarks of Ratta. Hanvon, Penstar and Graffiti are
 trademarks of their respective owners. This project is not affiliated with or
