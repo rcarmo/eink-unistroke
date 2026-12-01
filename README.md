@@ -29,7 +29,7 @@ Download the APK from [Releases](../../releases), install it, then open **E-ink 
 
 Some e-ink firmware hides these settings screens. [Installation](docs/install.md) has the ADB fallback.
 
-Android 5.0 (API 21) or later is required. It has been used on a Supernote Nomad (Android 11), a Hanvon-based tablet and a Rockchip M10C tablet (Android 14). Other devices have not been tested.
+Android 5.0 (API 21) or later is required. It has been used on a Supernote Nomad (Android 11), a Penstar eNote Pro Color (Hanvon-based) tablet and a Rockchip M10C tablet (Android 14). Other devices have not been tested.
 
 ## Documentation
 
