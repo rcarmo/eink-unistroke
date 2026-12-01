@@ -35,7 +35,7 @@ After deleting or renaming resources, run `make clean` before testing: stale mer
 
 Debug builds are signed with the key at `$HOME/.local/share/eink-unistroke/signing/debug.keystore` when it exists, or `EINK_SIGNING_KEY` if set; otherwise (for example in CI) with the standard Android debug key. Keep it outside the checkout and outside the build directories: Android installs an update over an existing copy only if both are signed with the same key.
 
-`make release` builds an unshrunk release APK. It is signed when all of these are set, and left unsigned otherwise:
+`make release` builds an unshrunk release APK. It is signed when all of these are set, and left unsigned otherwise; `make verify-release` checks the signer against `.github/release-signing-cert.sha256`:
 
 | Variable | Value |
 |---|---|
@@ -48,7 +48,13 @@ Debug builds are signed with the key at `$HOME/.local/share/eink-unistroke/signi
 
 ## Continuous integration
 
-`.github/workflows/android.yml` runs `make check` on every push and pull request and uploads the APKs. On a published release it also builds the release APK, signed from the `RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD` repository secrets, and attaches it and its checksum to the release.
+`.github/workflows/android.yml` runs `make check` on every push and pull request and uploads the APKs.
+
+On a published release it builds the release APK, signed from the `RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD` repository secrets, and attaches it and `SHA256SUMS` to the release. The job fails if any secret is missing, and `make verify-release` fails it if the APK is not signed by the certificate in `.github/release-signing-cert.sha256`. A manual run (**Run workflow**) does the same but only uploads a workflow artifact, which tests the secrets without publishing.
+
+To release: bump `versionCode` and `versionName` in `app/build.gradle.kts`, update `CHANGELOG.md`, push, then publish a GitHub release with a new tag.
+
+The release key is kept outside the repository; GitHub secrets cannot be read back, so keep an offline backup. Changing the key stops existing installs from updating.
 
 ## Device tests
 

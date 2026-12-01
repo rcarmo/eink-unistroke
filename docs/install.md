@@ -12,6 +12,14 @@ adb install -r eink-unistroke-<version>.apk
 
 Android only installs an update over an existing copy when both are signed with the same key. Release APKs and your own debug builds use different keys, so switching between them requires uninstalling first, which also resets the keyboard's settings.
 
+Release APKs are signed by the certificate with this SHA-256 fingerprint (also in [`.github/release-signing-cert.sha256`](../.github/release-signing-cert.sha256)):
+
+```text
+75b0bee08039173d3ebd1c5af4fc869bdb681079e659c2f962a97385f4469b40
+```
+
+To check a download: `apksigner verify --print-certs eink-unistroke-<version>.apk`.
+
 ## Upgrading from version 19 or earlier
 
 Versions up to 1.0-nomad.19 used the application ID `io.github.tmatz.hackers_unistroke_keyboard.nomad`. Version 20 is a separate app as far as Android is concerned. Select another keyboard, uninstall the old one (or `adb uninstall io.github.tmatz.hackers_unistroke_keyboard.nomad`), install the new APK, then enable and select it again.

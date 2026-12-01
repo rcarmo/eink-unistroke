@@ -35,7 +35,9 @@ jobs:
           path: dist/*.apk
 
   release:
-    if: github.event_name == 'release'
+    # Published releases build, sign, verify and attach the APK. Manual runs do the same
+    # but only upload a workflow artifact, so the signing secrets can be tested safely.
+    if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
     needs: check
     runs-on: ubuntu-latest
     permissions:
@@ -51,21 +53,38 @@ jobs:
       - name: Install Android SDK packages
         run: make sdk
 
-      - name: Build release APK
+      - name: Build and sign release APK
         env:
           RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
           EINK_RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
           EINK_RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           EINK_RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: |
-          if [ -n "$RELEASE_KEYSTORE_BASE64" ]; then
-            echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
-            export EINK_RELEASE_KEYSTORE="$RUNNER_TEMP/release.keystore"
+          if [ -z "$RELEASE_KEYSTORE_BASE64" ] || [ -z "$EINK_RELEASE_KEYSTORE_PASSWORD" ] \
+             || [ -z "$EINK_RELEASE_KEY_ALIAS" ] || [ -z "$EINK_RELEASE_KEY_PASSWORD" ]; then
+            echo "::error::Release signing secrets are missing; refusing to publish an unsigned APK."
+            exit 1
           fi
+          echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
+          export EINK_RELEASE_KEYSTORE="$RUNNER_TEMP/release.keystore"
           make release
-          cd dist && sha256sum eink-unistroke-*.apk > SHA256SUMS && cat SHA256SUMS
+          rm -f "$RUNNER_TEMP/release.keystore"
+
+      - name: Verify release signing certificate
+        run: make verify-release
+
+      - name: Checksums
+        run: cd dist && sha256sum eink-unistroke-*.apk > SHA256SUMS && cat SHA256SUMS
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-apk
+          path: |
+            dist/eink-unistroke-*.apk
+            dist/SHA256SUMS
 
       - name: Attach to release
+        if: github.event_name == 'release'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "${{ github.event.release.tag_name }}" dist/eink-unistroke-*.apk dist/SHA256SUMS --clobber

@@ -30,7 +30,7 @@ SHA256 := $(shell command -v sha256sum || echo "shasum -a 256")
 CMDLINE_TOOLS_VERSION := 11076708
 SDK_PACKAGES := "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-.PHONY: help doctor sdk prepare build test lint check release dist install \
+.PHONY: help doctor sdk prepare build test lint check release verify-release dist install \
         instrument-build instrument clean
 
 help: ## Show this help
@@ -87,6 +87,13 @@ release: prepare ## Build the release APK (signed if EINK_RELEASE_* variables ar
 	  cp $(APK_DIR)/release/app-release-unsigned.apk dist/eink-unistroke-$(VERSION)-unsigned.apk; \
 	  echo "unsigned (set EINK_RELEASE_KEYSTORE, _KEYSTORE_PASSWORD, _KEY_ALIAS, _KEY_PASSWORD to sign)"; \
 	fi
+
+verify-release: ## Fail unless the release APK is signed by the certificate in .github/release-signing-cert.sha256
+	@apk=dist/eink-unistroke-$(VERSION).apk; expected=$$(cat .github/release-signing-cert.sha256); \
+	test -f "$$apk" || { echo "verify-release: $$apk not found (unsigned build?)"; exit 1; }; \
+	certs=$$("$(ANDROID_HOME)/build-tools/35.0.0/apksigner" verify --print-certs "$$apk" | sed -n 's/^Signer #[0-9]* certificate SHA-256 digest: //p'); \
+	if [ "$$certs" = "$$expected" ]; then echo "verify-release: $$apk signed by $$expected"; \
+	else echo "verify-release: $$apk signer [$$certs] does not match expected $$expected"; exit 1; fi
 
 dist: build ## Copy the debug APK and a source archive to dist/ with version names and checksums
 	cp dist/eink-unistroke-debug.apk dist/eink-unistroke-$(VERSION)-debug.apk
