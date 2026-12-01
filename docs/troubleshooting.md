@@ -31,6 +31,7 @@ adb shell settings get secure default_input_method
 
 ## Known issues
 
+- Supernote: the keyboard may not stay selected, or may be selected but not open in other apps. Reported on a Nomad from version 20 onwards (a retest of version 18 on the same tablet also failed); the cause is unknown and no app code selects another keyboard. A report should include the Setup status line and **Recent keyboard events** after one failed attempt.
 - Setup may open at half height on the Supernote Nomad. Version 18 adds a fix and logs a `setup window …` line under **Recent keyboard events**; include it in a report if the problem remains.
 - E-ink panels may show the keyboard's own ink late. See [fast pen ink](pen-ink.md).
 - Palm rejection is basic: a second touch cancels the stroke in progress.

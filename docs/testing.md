@@ -27,6 +27,7 @@ Local tests use Android's framework under Robolectric. They cannot reproduce ven
 | Hanvon-based tablet | 14 | Brief report that fast pen ink works and can be cleared at pen-up; a later Nomad report contrasts the Nomad with "the other devices", where full strokes show |
 | Supernote Nomad | 17 | Fast pen ink works but only a short trail stays visible; Setup sometimes opens at half height |
 | Supernote Nomad | 18 | Suppressing keyboard redraws during firmware strokes made pen ink worse. Replaced in 19 by keyboard ink behind the firmware ink |
+| Supernote Nomad | 20–22 | Keyboard does not stay selected or open in other apps; reinstalling 19 and 18 on the same tablet also failed, and a restart did not help. Cause unknown |
 
 Not yet reported on any device: versions 19 and 20, the Setup half-height fix from version 18, Firefox and Obsidian text delivery since version 4, rotation, sleep and wake, palm handling, and fast pen ink across app switches.
 

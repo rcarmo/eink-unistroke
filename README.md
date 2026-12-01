@@ -2,6 +2,8 @@
 
 E-ink Unistroke is a Graffiti-style handwriting keyboard for Android e-ink tablets. You write one letter at a time with a pen or finger, and the keyboard types it into any app. It is a fork of [Unistroke Keyboard](https://github.com/tmatz/android-unistroke-keyboard) by MATSUDA Takashi, adapted for the Penstar eNote Pro Color, the Supernote Nomad and other e-ink pen tablets.
 
+> **Status: experimental.** It may not work on all Supernote models. On a Supernote Nomad the keyboard currently may not stay selected or open in other apps; the cause is being investigated (see [known issues](docs/troubleshooting.md#known-issues)). Keep your existing keyboard enabled as a fallback.
+
 <img alt="Docked keyboard" src="docs/images/docked.png" width="600">
 
 It uses the upstream unistroke alphabet. It is not Palm's Graffiti and contains no Palm code.
